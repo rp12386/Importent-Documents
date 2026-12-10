@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NTPC Locker</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" onload="this.onload=null;this.rel='stylesheet';">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
+<style>
+  :root{
+    --bg:#F3F5F8;
+    --panel:#FFFFFF;
+    --border:#E2E7EE;
+    --blue:#1D4FA6;
+    --blue-dark:#123A80;
+    --blue-pale:#EAF0FB;
+    --red:#D8323C;
+    --text:#1E2B3C;
+    --muted:#68758A;
+    --radius:4px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Source Sans 3',sans-serif;
+    min-height:100vh;
+    display:flex;
+  }
+  body::before{
+
+    content:'';
+    position:fixed;top:0;left:0;right:0;height:4px;
+    background:linear-gradient(90deg, var(--blue) 0%, #2E9E6B 100%);
+    z-index:100;
+  }
+
+  /* ---- Sidebar ---- */
+  .rail{
+    width:300px;
+    flex-shrink:0;
+    background:var(--panel);
+    border-right:1px solid var(--border);
+    display:flex;
+    flex-direction:column;
+    padding:20px 14px;
+    position:sticky;
+    top:0;
+    height:100vh;
+    overflow-y:auto;
+  }
+  .brand{
+    display:flex;flex-direction:column;align-items:flex-start;gap:10px;
+    margin-bottom:20px;
+    border-radius:var(--radius);
+    outline:none;
+  }
+  .brand-mark{
+    height:104px;width:auto;
+    flex-shrink:0;
+    display:block;
+    transition:transform .25s ease,box-shadow .25s ease;
+    border-radius:10px;
+  }
+  .brand:hover .brand-mark{
+    transform:scale(1.05);
+  }
+  .brand:focus-visible .brand-mark{
+    box-shadow:0 0 0 3px var(--blue);
+  }
+  .brand-text{
+    font-weight:800;font-size:17px;line-height:1.25;
+    letter-spacing:.2px;
+    color:var(--blue-dark);
+    background:var(--blue-pale);
+    border:1px solid var(--border);
+    border-left:4px solid var(--blue);
+    border-radius:var(--radius);
+    padding:10px 12px;
+    text-transform:uppercase;
+    width:100%;
+  }
+  .ticker-wrap{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    overflow:hidden;
+    background:var(--blue-pale);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:7px 14px;
+    margin-bottom:16px;
+  }
+  .ticker-live{
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:.7px;
+    color:#2E9E6B;
+    padding-right:10px;
+    border-right:1px solid var(--border);
+  }
+  .live-dot{
+    width:7px;height:7px;border-radius:50%;
+    background:#2E9E6B;
+    animation:live-pulse 1.8s ease-out infinite;
+  }
+  @keyframes live-pulse{
+    0%{box-shadow:0 0 0 0 rgba(46,158,107,.55);}
+    70%{box-shadow:0 0 0 6px rgba(46,158,107,0);}
+    100%{box-shadow:0 0 0 0 rgba(46,158,107,0);}
+  }
+  .ticker-scroll{
+    flex:1;
+    min-width:0;
+    overflow:hidden;
+    white-space:nowrap;
+  }
+  .ticker-track{
+    display:inline-block;
+    padding-left:100%;
+    font-size:13px;
+    font-weight:600;
+    color:var(--blue-dark);
+    animation:ticker-scroll 38s linear infinite;
+  }
+  @keyframes ticker-scroll{
+    0%{transform:translateX(0);}
+    100%{transform:translateX(-100%);}
+  }
+  .rail-label{
+    font-size:12px;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.4px;
+    margin:14px 0 8px 8px;
+  }
+  .cat-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;}
+  .cat-item{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:8px 9px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    font-size:15px;
+    color:var(--text);
+    border-left:3px solid transparent;
+    transition:background .15s ease, border-color .15s ease, padding-left .15s ease;
+  }
+  .cat-item:hover{background:var(--blue-pale); padding-left:12px;}
+  .cat-item:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;}
+  .cat-item.active{
+    background:var(--blue-pale);
+    border-left:3px solid var(--blue);
+    color:var(--blue-dark);
+    font-weight:600;
+  }
+  .cat-name{display:flex;align-items:center;gap:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cat-swatch{width:8px;height:8px;border-radius:2px;flex-shrink:0;}
+  .cat-count{
+    font-size:13px;color:var(--muted);
+    background:var(--bg);
+    padding:1px 7px;border-radius:9px;
+  }
+  .cat-del{
+    background:none;border:none;color:var(--muted);
+    font-size:13px;line-height:1;cursor:pointer;
+    padding:2px 4px;border-radius:3px;flex-shrink:0;
+  }
+  .cat-del:hover{color:var(--red);background:#fff;}
+  .add-cat{
+    margin-top:10px;
+    background:none;
+    border:1px dashed var(--border);
+    color:var(--muted);
+    font-size:14px;
+    padding:8px 9px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    text-align:left;
+    font-family:'Source Sans 3',sans-serif;
+  }
+  .add-cat{transition:border-color .15s ease, color .15s ease;}
+  .add-cat:hover{border-color:var(--blue);color:var(--blue);}
+  .rail-foot{
+    margin-top:auto;
+    padding-top:14px;
+    border-top:1px solid var(--border);
+    font-size:12px;
+    font-weight:600;
+    color:var(--muted);
+    letter-spacing:.3px;
+  }
+  .rail-foot .dev-name{
+    display:block;
+    margin-top:3px;
+    font-size:16.5px;
+    font-weight:800;
+    letter-spacing:.6px;
+    color:var(--blue-dark);
+    text-transform:uppercase;
+  }
+
+  /* ---- Admin-only controls: hidden until admin logs in ---- */
+  body:not(.is-admin) #upload-btn,
+  body:not(.is-admin) #add-cat-btn,
+  body:not(.is-admin) .cat-del,
+  body:not(.is-admin) #list .row-menu{display:none !important;}
+  .modal input[type=password]{
+    width:100%;background:#fff;border:1px solid var(--border);
+    color:var(--text);padding:10px 12px;border-radius:var(--radius);
+    font-size:16px;font-family:'Source Sans 3',sans-serif;margin-bottom:14px;letter-spacing:3px;
+  }
+  .modal input[type=password]:focus{outline:none;border-color:var(--blue);}
+  .modal p.hint.ok{color:#1F7A54;}
+  [hidden]{display:none !important;}
+  .modal p.hint.warn{color:var(--red);}
+
+  /* ---- Main ---- */
+  .main{flex:1;min-width:0;padding:32px clamp(24px,4vw,64px) 72px;max-width:none;}
+  .topbar{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+  }
+  .search-wrap{
+    flex:1;
+    min-width:220px;
+    position:relative;
+  }
+  .search-wrap input{
+    width:100%;
+    background:#fff;
+    border:1px solid var(--blue);
+    color:var(--text);
+    padding:9px 14px 9px 34px;
+    border-radius:20px;
+    font-size:16px;
+    font-family:'Source Sans 3',sans-serif;
+  }
+  .search-wrap input::placeholder{color:var(--muted);}
+  .secret-input{-webkit-text-security:disc;text-security:disc;}
+  .search-wrap input{transition:box-shadow .15s ease;}
+  .search-wrap input:focus{outline:none;box-shadow:0 0 0 3px var(--blue-pale);}
+  .search-icon{
+    position:absolute;left:13px;top:50%;transform:translateY(-50%);
+    color:var(--blue);font-size:14px;pointer-events:none;
+  }
+  .btn{
+    font-family:'Source Sans 3',sans-serif;
+    font-weight:600;
+    font-size:15px;
+    padding:11px 20px;
+    border-radius:20px;
+    border:1px solid transparent;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    white-space:nowrap;
+    transition:background .15s ease, border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary{background:var(--blue);color:#fff;}
+  .btn-primary:hover{background:var(--blue-dark);transform:translateY(-1px);box-shadow:0 4px 12px rgba(29,79,166,.28);}
+  .btn-primary:active{transform:translateY(0);box-shadow:none;}
+  .btn-ghost{background:transparent;border-color:var(--border);color:var(--text);}
+  .btn-ghost:hover{border-color:var(--blue);color:var(--blue);transform:translateY(-1px);}
+  #file-input{display:none;}
+
+  h1{
+    font-size:26px;
+    font-weight:700;
+    color:var(--blue-dark);
+    margin:0 0 3px;
+  }
+  .page-meta{
+    color:var(--muted);
+    font-size:15px;
+    margin:0 0 18px;
+  }
+
+  /* ---- Notice list ---- */
+  .list{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:6px;
+  }
+  .row{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:14px 18px;
+    border-bottom:1px solid var(--border);
+    position:relative;
+    transition:background .15s ease, box-shadow .15s ease;
+  }
+  .row:first-child{border-top-left-radius:6px;border-top-right-radius:6px;}
+  .row:last-child{border-bottom:none;border-bottom-left-radius:6px;border-bottom-right-radius:6px;}
+  .row:hover{background:#FAFBFD;box-shadow:inset 3px 0 0 var(--blue);}
+  .date-badge{
+    position:relative;
+    flex-shrink:0;
+    width:72px;
+    height:44px;
+    border:1px solid var(--border);
+    border-radius:4px;
+    background:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;
+    font-weight:600;
+    color:var(--text);
+  }
+  .new-ribbon{
+    position:absolute;
+    top:-9px;left:-9px;
+    background:var(--red);
+    color:#fff;
+    font-size:8.5px;
+    font-weight:700;
+    letter-spacing:.3px;
+    padding:2px 6px;
+    transform:rotate(-38deg);
+    transform-origin:left top;
+    box-shadow:0 1px 2px rgba(0,0,0,.2);
+  }
+  .row-body{flex:1;min-width:0;}
+  .row-title{
+    font-size:17px;
+    font-weight:600;
+    color:var(--blue);
+    cursor:pointer;
+    line-height:1.4;
+    word-break:break-word;
+  }
+  .row-title:hover{text-decoration:underline;}
+  .row-meta{
+    font-size:14px;
+    color:var(--muted);
+    margin-top:5px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .row-meta .tag{
+    color:var(--blue-dark);
+    background:var(--blue-pale);
+    padding:1px 8px;
+    border-radius:9px;
+    font-weight:600;
+    font-size:12.5px;
+  }
+  .row-actions{
+    display:flex;align-items:center;gap:4px;flex-shrink:0;
+  }
+  .icon-btn{
+    width:32px;height:32px;
+    border-radius:50%;
+    border:1px solid var(--border);
+    background:#fff;
+    color:var(--muted);
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;
+    transition:border-color .15s ease, color .15s ease, transform .15s ease;
+  }
+  .icon-btn:hover{border-color:var(--blue);color:var(--blue);transform:scale(1.08);}
+  .row-menu{position:relative;}
+  .row-menu-list{
+    display:none;
+    position:absolute;right:0;top:38px;
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    min-width:140px;
+    z-index:5;
+    box-shadow:0 4px 14px rgba(20,40,80,.12);
+    overflow:hidden;
+  }
+  .row-menu.open .row-menu-list{display:block;}
+  .row-menu-list button{
+    display:block;width:100%;text-align:left;
+    padding:10px 12px;font-size:14px;color:var(--text);
+    background:none;border:none;font-family:'Source Sans 3',sans-serif;cursor:pointer;
+  }
+  .row-menu-list button:hover{background:var(--blue-pale);}
+  .row-menu-list button.danger{color:var(--red);}
+
+  .empty{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--muted);
+  }
+  .empty .big{
+    color:var(--text);
+    font-weight:600;
+    font-size:17px;
+    margin-bottom:6px;
+  }
+
+  .skeleton-block,.skeleton-line{
+    background:linear-gradient(90deg,#EEF1F6 25%,#E4E9F1 37%,#EEF1F6 63%);
+    background-size:400% 100%;
+    animation:skeleton-shimmer 1.4s ease infinite;
+    border:none;
+  }
+  .skeleton-line{height:12px;border-radius:4px;}
+  @keyframes skeleton-shimmer{
+    0%{background-position:100% 50%;}
+    100%{background-position:0 50%;}
+  }
+  .row-uploading{opacity:.72;}
+  .upload-spin{
+    width:16px;height:16px;border-radius:50%;
+    border:2px solid var(--border);
+    border-top-color:var(--blue);
+    animation:upload-spin .7s linear infinite;
+  }
+  @keyframes upload-spin{to{transform:rotate(360deg);}}
+
+  .dropzone-active .list{
+    outline:2px dashed var(--blue);
+    outline-offset:2px;
+  }
+
+  /* ---- NTPC address footer ---- */
+  .ntpc-address{
+    margin-top:28px;
+    background:var(--blue-dark);
+    color:#fff;
+    border-top:4px solid #2E9E6B;
+  }
+  .ntpc-address-inner{
+    max-width:1280px;
+    margin:0 auto;
+    padding:26px clamp(24px,4vw,64px);
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:28px;
+  }
+  .ntpc-address-kicker{
+    color:#b9c9e7;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.8px;
+    text-transform:uppercase;
+  }
+  .ntpc-address h2{margin:5px 0 5px;color:#fff;font-size:20px;font-weight:700;}
+  .ntpc-address p{margin:0;color:#e2e9f5;font-size:14px;line-height:1.55;}
+  .ntpc-address-links{display:flex;flex-direction:column;align-items:flex-end;gap:5px;white-space:nowrap;font-size:13px;color:#b9c9e7;}
+  .ntpc-address-links a{color:#fff;font-weight:700;text-decoration:none;}
+  .ntpc-address-links a:hover{text-decoration:underline;}
+
+  /* ---- Modal ---- */
+  .overlay{
+    position:fixed;inset:0;
+    background:rgba(20,30,45,0.45);
+    display:flex;
+    align-items:center;justify-content:center;
+    z-index:50;
+    padding:20px;
+    opacity:0;
+    visibility:hidden;
+    transition:opacity .18s ease;
+  }
+  .overlay.show{opacity:1;visibility:visible;}
+  .modal{
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:8px;
+    width:100%;
+    max-width:440px;
+    padding:22px;
+    position:relative;
+    transform:scale(.96) translateY(6px);
+    transition:transform .18s ease;
+  }
+  .overlay.show .modal{transform:scale(1) translateY(0);}
+  .modal h3{
+    margin:0 0 14px;
+    font-size:19px;
+    color:var(--blue-dark);
+  }
+  .modal input[type=text]{
+    width:100%;background:#fff;border:1px solid var(--border);
+    color:var(--text);padding:10px 12px;border-radius:var(--radius);
+    font-size:16px;font-family:'Source Sans 3',sans-serif;margin-bottom:14px;
+  }
+  .modal input[type=text]:focus{outline:none;border-color:var(--blue);}
+  .swatch-row{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+  .swatch{
+    width:24px;height:24px;border-radius:50%;cursor:pointer;
+    border:2px solid transparent;
+  }
+  .swatch.selected{border-color:var(--text);}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;}
+  .move-list{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;max-height:50vh;overflow:auto;}
+  .move-opt{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:10px 12px;background:#fff;border:1px solid var(--border);border-radius:var(--radius);font:600 15px 'Source Sans 3',sans-serif;color:var(--text);cursor:pointer;}
+  .move-opt:hover{border-color:var(--blue);background:var(--blue-pale);}
+  .move-opt.current{opacity:.55;cursor:default;}
+  .move-opt small{font-weight:500;color:var(--muted);}
+
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+    background:var(--blue-dark);color:#fff;
+    padding:11px 20px;border-radius:20px;font-size:15px;
+    max-width:min(92vw,560px);text-align:center;line-height:1.4;
+    display:none;z-index:60;
+    box-shadow:0 4px 14px rgba(20,40,80,.25);
+  }
+  .toast.show{display:block;}
+
+  .modal p.hint{font-size:14px;color:var(--muted);line-height:1.55;margin:-6px 0 14px;}
+  .modal ol.hint-steps{font-size:14px;color:var(--muted);line-height:1.7;margin:-4px 0 16px;padding-left:18px;}
+  .modal ol.hint-steps b{color:var(--text);}
+  .modal-actions.split{justify-content:space-between;}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms !important;transition-duration:.001ms !important;}
+  }
+
+  @media (max-width:760px){
+    body{flex-direction:column;}
+    .rail{width:100%;height:auto;position:relative;flex-direction:column;overflow-x:auto;align-items:center;padding:12px;}
+    .rail-label{display:none;}
+    .rail > .rail-foot{width:100%;justify-content:center;margin-top:14px;}
+    .cat-list{flex-direction:row;}
+    .main{padding:22px 16px 48px;max-width:100%;}
+    .topbar{gap:10px;}
+    .search-wrap{min-width:100%;}
+    .btn{font-size:15px;}
+    h1{font-size:23px;}
+    .row{gap:11px;padding:16px 12px;align-items:flex-start;}
+    .row-actions{margin-left:auto;}
+    .row-meta{font-size:13px;gap:7px;}
+    .date-badge{width:56px;height:38px;font-size:11px;}
+    .ntpc-address-inner{align-items:flex-start;flex-direction:column;gap:14px;padding:22px 16px;}
+    .ntpc-address-links{align-items:flex-start;}
+  }
+
+  /* ---- Digital clock next to developer name ---- */
+  .rail-foot{display:flex;align-items:center;gap:10px;}
+  .digital-clock{
+    display:flex;align-items:baseline;gap:5px;flex-shrink:0;
+    background:linear-gradient(180deg,#182338,#101a2c);
+    border:1px solid #24334f;
+    border-radius:6px;
+    padding:6px 9px;
+    font-family:'JetBrains Mono',monospace;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.03), 0 1px 2px rgba(16,26,44,.15);
+  }
+  .clock-dot{
+    width:6px;height:6px;border-radius:50%;
+    background:#2E9E6B;flex-shrink:0;align-self:center;
+    animation:live-pulse 1.8s ease-out infinite;
+  }
+  .clock-hm{font-size:14px;font-weight:700;color:#eaf1ff;letter-spacing:.5px;}
+  .clock-blink{font-size:14px;font-weight:700;color:#5b9dff;animation:clock-blink 1s steps(1,end) infinite;}
+  .clock-sec{font-size:11px;font-weight:600;color:#7d8aa0;min-width:15px;}
+  .clock-meta{font-size:9px;font-weight:800;letter-spacing:.5px;color:#5b9dff;text-transform:uppercase;margin-left:1px;}
+  @keyframes clock-blink{0%,49%{opacity:1;}50%,100%{opacity:.15;}}
+
+  .rail-foot{flex-shrink:0;}
+  @media (max-width:760px){ .cat-list{width:100%;overflow-x:auto;} .cat-item{flex-shrink:0;white-space:nowrap;} }
+  .drive-chip{margin:auto 0 12px;padding:8px 10px;border:1px dashed var(--border);border-radius:var(--radius);font-size:12.5px;font-weight:600;color:var(--muted);cursor:default;text-align:left;background:none;font-family:inherit}
+  .drive-chip.ok{color:#2E9E6B;border-color:#2E9E6B;background:#f0faf5}
+  body.is-admin .drive-chip{cursor:pointer}
+  /* footer (clock + credit) always sits at the very bottom of the sidebar */
+  .cat-list{margin-bottom:16px;}
+  .rail > .rail-foot{margin-top:auto;padding-top:14px;}
+  .rail.chip-on > .rail-foot{margin-top:0;}   /* chip itself carries the auto margin while it is visible */
+  .dr-l{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.3px}
+  #drive-modal input[type=text],#drive-modal textarea{width:100%;background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:9px 10px;font:13px 'JetBrains Mono',monospace;color:var(--text)}
+  .dr-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+  /* ================= MODERN UI LAYER ================= */
+  :root{
+    --bg:#EEF2F9; --panel:#FFFFFF; --border:#E3E9F3; --blue:#2458D6; --blue-dark:#14306F; --blue-pale:#EAF0FE;
+    --text:#18243A; --muted:#6B7890; --radius:12px; --green:#1FAE74;
+    --shadow-sm:0 1px 2px rgba(20,40,90,.06),0 4px 14px rgba(20,40,90,.05);
+    --shadow-md:0 10px 30px rgba(20,40,90,.12);
+    --surface-2:#F7F9FD;
+  }
+  [data-theme=dark]{
+    --bg:#0B1220; --panel:#131C2E; --border:#25324B; --blue:#5B8CFF; --blue-dark:#DCE6FF; --blue-pale:#1A2742;
+    --text:#E6ECF8; --muted:#92A0BA; --surface-2:#18233A;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.25); --shadow-md:0 10px 30px rgba(0,0,0,.5);
+  }
+  body{background:radial-gradient(900px 500px at 85% -10%,rgba(36,88,214,.10),transparent 60%),radial-gradient(700px 400px at -5% 110%,rgba(31,174,116,.09),transparent 60%),var(--bg);transition:background .3s,color .3s;}
+  body::before{height:3px;background:linear-gradient(90deg,var(--blue),var(--green),var(--blue));background-size:200% 100%;animation:flow 6s linear infinite;}
+  @keyframes flow{to{background-position:200% 0;}}
+
+  /* Sidebar */
+  .rail{background:color-mix(in srgb,var(--panel) 82%,transparent);backdrop-filter:blur(14px);border-right:1px solid var(--border);padding:22px 16px;}
+  .brand-mark{border-radius:16px;box-shadow:var(--shadow-sm);}
+  .brand-text{border:none;border-radius:12px;background:linear-gradient(135deg,var(--blue-pale),transparent);border-left:4px solid var(--blue);}
+  .cat-item{border-radius:10px;border-left:none;padding:10px 12px;font-weight:500;position:relative;transition:background .2s,transform .2s,box-shadow .2s;}
+  .cat-item:hover{padding-left:12px;transform:translateX(3px);background:var(--blue-pale);}
+  .cat-item.active{border-left:none;background:linear-gradient(90deg,var(--blue),color-mix(in srgb,var(--blue) 70%,var(--green)));color:#fff;box-shadow:0 6px 16px rgba(36,88,214,.30);}
+  .cat-item.active .cat-count{background:rgba(255,255,255,.22);color:#fff;}
+  .cat-item.active .cat-del{color:#fff;}
+  .cat-swatch{width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 0%,transparent);}
+  .cat-count{border-radius:999px;font-weight:600;background:var(--surface-2);}
+  .add-cat{border-radius:10px;border-width:1.5px;padding:10px 12px;font-weight:600;}
+  .add-cat:hover{background:var(--blue-pale);}
+  .ticker-wrap{border-radius:999px;background:var(--panel);box-shadow:var(--shadow-sm);padding:8px 16px;}
+  .ticker-track{color:var(--text);}
+  .digital-clock{border-radius:10px;}
+  .rail-foot .dev-name{background:linear-gradient(90deg,var(--blue),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent;}
+
+  /* Topbar + search */
+  .search-wrap input{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:999px;padding:13px 18px 13px 44px;box-shadow:var(--shadow-sm);transition:box-shadow .2s,border-color .2s,transform .2s;}
+  .search-wrap input:focus{border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 18%,transparent),var(--shadow-sm);transform:translateY(-1px);}
+  .search-icon{left:18px;font-size:17px;}
+  .btn{border-radius:999px;padding:12px 22px;}
+  .btn-primary{background:linear-gradient(135deg,var(--blue),color-mix(in srgb,var(--blue) 60%,#7B5CFF));box-shadow:0 6px 18px rgba(36,88,214,.30);}
+  .btn-primary:hover{background:linear-gradient(135deg,var(--blue),color-mix(in srgb,var(--blue) 60%,#7B5CFF));filter:brightness(1.08);box-shadow:0 10px 24px rgba(36,88,214,.38);}
+  .btn-ghost{background:var(--panel);color:var(--text);}
+  .theme-toggle{width:46px;height:46px;border-radius:50%;border:1px solid var(--border);background:var(--panel);box-shadow:var(--shadow-sm);cursor:pointer;font-size:19px;display:grid;place-items:center;transition:transform .3s,box-shadow .2s;}
+  .theme-toggle:hover{transform:rotate(18deg) scale(1.08);box-shadow:var(--shadow-md);}
+
+  /* Page hero (title + stats) */
+  .hero{margin-bottom:18px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;animation:rise .5s ease both;}
+  .hero h1{font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:-.4px;margin:0;color:var(--text);}
+  .hero p{margin:4px 0 0;color:var(--muted);font-size:15px;}
+  .stat-pill{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:8px 16px;font-weight:700;color:var(--blue);box-shadow:var(--shadow-sm);}
+  .stat-pill b{font-size:20px;font-family:'JetBrains Mono',monospace;}
+
+  /* File list = floating cards */
+  .list{background:transparent;border:none;display:flex;flex-direction:column;gap:12px;}
+  .row,.row:first-child,.row:last-child{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px 20px;box-shadow:var(--shadow-sm);animation:rise .45s cubic-bezier(.2,.7,.2,1) both;transition:transform .25s,box-shadow .25s,border-color .25s;}
+  .row:hover{background:var(--panel);transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:color-mix(in srgb,var(--blue) 45%,var(--border));}
+  .row:nth-child(2){animation-delay:.04s}.row:nth-child(3){animation-delay:.08s}.row:nth-child(4){animation-delay:.12s}.row:nth-child(5){animation-delay:.16s}.row:nth-child(n+6){animation-delay:.2s}
+  @keyframes rise{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+  .date-badge{width:64px;height:56px;border:none;border-radius:14px;background:linear-gradient(145deg,var(--blue-pale),var(--surface-2));color:var(--blue);font-weight:800;text-align:center;line-height:1.1;box-shadow:inset 0 0 0 1px var(--border);}
+  .new-ribbon{top:-8px;left:auto;right:-8px;border-radius:999px;transform:none;padding:3px 8px;background:linear-gradient(135deg,#FF5A6A,#D8323C);animation:pulse-new 2s ease-in-out infinite;}
+  @keyframes pulse-new{50%{transform:scale(1.12);}}
+  .row-title{color:var(--text);font-weight:700;transition:color .2s;}
+  .row-title:hover{color:var(--blue);text-decoration:none;}
+  .row-meta .tag{border-radius:999px;padding:3px 11px;}
+  .icon-btn{width:38px;height:38px;background:var(--surface-2);color:var(--muted);}
+  .icon-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue);transform:translateY(-2px) scale(1.06);}
+  .row-menu-list{background:var(--panel);border-radius:12px;box-shadow:var(--shadow-md);top:44px;animation:rise .18s ease both;}
+  .row-menu-list button{color:var(--text);}
+  .empty{background:var(--panel);border:1.5px dashed var(--border);border-radius:20px;padding:70px 20px;}
+  .empty::before{content:'🗂️';display:block;font-size:46px;margin-bottom:10px;animation:float 3s ease-in-out infinite;}
+  @keyframes float{50%{transform:translateY(-8px);}}
+  .dropzone-active .list{outline:2px dashed var(--blue);outline-offset:6px;border-radius:18px;background:var(--blue-pale);}
+
+  /* Modals / toast */
+  .overlay{background:rgba(8,14,30,.55);backdrop-filter:blur(6px);}
+  .modal{background:var(--panel);color:var(--text);border-radius:22px;padding:26px;box-shadow:var(--shadow-md);}
+  .modal input[type=text],.modal input[type=password],#drive-modal input[type=text],#drive-modal textarea{background:var(--surface-2);color:var(--text);border-radius:12px;}
+  .move-opt{background:var(--surface-2);color:var(--text);border-radius:12px;}
+  .toast{background:var(--text);color:var(--bg);border-radius:999px;box-shadow:var(--shadow-md);}
+  .toast.show{display:block;animation:rise .3s ease both;}
+  .skeleton-block,.skeleton-line{background:linear-gradient(90deg,var(--surface-2) 25%,var(--border) 37%,var(--surface-2) 63%);background-size:400% 100%;}
+  .row.row-uploading{opacity:.8;}
+  ::selection{background:var(--blue);color:#fff;}
+  ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+  .to-top{position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:50%;border:none;background:var(--blue);color:#fff;font-size:20px;cursor:pointer;box-shadow:var(--shadow-md);opacity:0;pointer-events:none;transform:translateY(10px);transition:.25s;z-index:40;}
+  .to-top.on{opacity:1;pointer-events:auto;transform:none;}
+  @media (max-width:760px){
+    .rail{backdrop-filter:none;} .row{padding:14px;} .date-badge{width:54px;height:48px;font-size:11px;}
+    .cat-item.active{transform:none;} .theme-toggle{width:42px;height:42px;}
+  }
+
+  /* ---- Live feed (Unchahar updates + safety tips) ---- */
+  .ticker-wrap{position:relative;overflow:hidden;border-radius:18px;padding:12px 14px;gap:12px;margin-bottom:20px;background:linear-gradient(120deg,var(--panel),var(--blue-pale));}
+  .feed-badge{flex-shrink:0;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:5px 11px;border-radius:999px;color:#fff;background:var(--blue);transition:background .3s;}
+  .feed-badge.safety{background:linear-gradient(135deg,#F59E0B,#EA580C);}
+  .feed-badge.green{background:linear-gradient(135deg,#1FAE74,#0F8A5A);}
+  .feed-msg{flex:1;min-width:0;font-size:15px;font-weight:600;color:var(--text);line-height:1.4;animation:feedin .5s cubic-bezier(.2,.7,.2,1) both;}
+  .feed-msg.out{animation:feedout .25s ease both;}
+  @keyframes feedin{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+  @keyframes feedout{to{opacity:0;transform:translateY(-10px);}}
+  .feed-ctrl{display:flex;gap:4px;flex-shrink:0;}
+  .feed-ctrl button{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--panel);color:var(--muted);cursor:pointer;font-size:16px;line-height:1;transition:.2s;}
+  .feed-ctrl button:hover{background:var(--blue);color:#fff;border-color:var(--blue);}
+  @media (max-width:760px){.ticker-wrap{flex-wrap:wrap;} .feed-msg{flex-basis:100%;order:3;font-size:14px;} .feed-ctrl{margin-left:auto;}}
+
+  /* ---- Bug fixes ---- */
+  .row:hover,.row:has(.row-menu.open){z-index:10;}                 /* 3-dot menu no longer hides under the next card */
+  .cat-item.active:hover{background:linear-gradient(90deg,var(--blue),color-mix(in srgb,var(--blue) 70%,var(--green)));transform:none;}
+  .cat-del:hover{background:var(--surface-2);}
+  .drive-chip.ok{background:var(--blue-pale);}
+  .list.noanim .row{animation:none;}                                 /* no re-flicker while typing in search / re-rendering */
+  .feed-msg{min-height:1.4em;}
+  html{scroll-behavior:smooth;}
+
+  /* ================= GLASS LAYER ================= */
+  :root{--glass:rgba(255,255,255,.52);--glass-hi:rgba(255,255,255,.76);--edge:rgba(255,255,255,.85);--bg:#E6ECFA;}
+  [data-theme=dark]{--glass:rgba(24,34,60,.48);--glass-hi:rgba(32,45,76,.80);--edge:rgba(255,255,255,.12);--bg:#080D1A;}
+  body{background:var(--bg);}
+  body::after{content:'';position:fixed;inset:-10%;z-index:-1;pointer-events:none;
+    background:radial-gradient(circle at 18% 22%,rgba(59,111,255,.42),transparent 34%),radial-gradient(circle at 82% 14%,rgba(139,92,246,.34),transparent 32%),radial-gradient(circle at 74% 82%,rgba(20,196,150,.36),transparent 34%),radial-gradient(circle at 28% 88%,rgba(255,150,80,.24),transparent 30%);
+    animation:aurora 18s ease-in-out infinite alternate;}
+  @keyframes aurora{to{transform:translate3d(3%,-3%,0) scale(1.08);}}
+  .rail,.row,.row:first-child,.row:last-child,.ticker-wrap,.search-wrap input,.btn-ghost,.theme-toggle,.stat-pill,.empty,.modal{
+    background:var(--glass);border:1px solid var(--edge);
+    -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
+    box-shadow:0 8px 32px rgba(31,56,120,.12),inset 0 1px 0 var(--edge);}
+  .rail{border-width:0 1px 0 0;}
+  .row:hover,.modal{background:var(--glass-hi);}
+  .row-menu-list{background:var(--panel);border-color:var(--edge);}
+  .date-badge,.icon-btn,.cat-count,.add-cat,.move-opt,.feed-ctrl button,.modal input[type=text],.modal input[type=password],#drive-modal input[type=text],#drive-modal textarea{background:var(--glass);border-color:var(--edge);}
+  .add-cat{border-color:color-mix(in srgb,var(--blue) 35%,transparent);}
+  .overlay{background:rgba(10,18,40,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+  .toast{bottom:80px;}
+  .row,.row:first-child,.row:last-child{animation-fill-mode:backwards;}  /* hover lift works again */
+  .row:has(.row-menu.open){z-index:20;}                                   /* open menu stays on top */
+  .row-title:focus-visible,.theme-toggle:focus-visible,.btn:focus-visible,.icon-btn:focus-visible{outline:2px solid var(--blue);outline-offset:3px;}
+  @media (max-width:760px){.rail{border-width:0 0 1px 0;}}
+</style>
+<script>/* theme before first paint, so dark mode does not flash white */
+try{var t=localStorage.getItem('ntpc_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body>
+
+<aside class="rail">
+  <div class="brand" id="brand-btn" role="button" tabindex="0" aria-label="NTPC"><img class="brand-mark" src="data:image/webp;base64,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" alt="NTPC"></div>
+
+  <ul class="cat-list" id="cat-list"></ul>
+  <button class="add-cat" id="add-cat-btn">+ New folder</button>
+
+
+  <button class="drive-chip" id="drive-chip" type="button" style="display:none"></button>
+  <div class="rail-foot"><div class="digital-clock" aria-label="Live clock"><span class="clock-dot"></span><span class="clock-hm" id="clock-hm">00:00</span><span class="clock-blink">:</span><span class="clock-sec" id="clock-sec">00</span><span class="clock-meta" id="clock-meta">AM</span></div><div>Created by<span class="dev-name">Ravi Pratap</span></div></div>
+</aside>
+
+<main class="main" id="dropzone">
+  <div class="topbar">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="search" name="ntpc-file-filter" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="search" enterkeyhint="search" readonly placeholder="Search files...">
+    </div>
+    <button class="btn btn-primary" id="upload-btn">+ File upload</button>
+    <input type="file" id="file-input" multiple>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Dark / Light">🌙</button>
+  </div>
+
+  <div class="hero"><div><h1 id="hero-title">All Documents</h1></div></div>
+
+  <div class="ticker-wrap" id="feed-wrap" aria-live="polite">
+    <span class="ticker-live"><span class="live-dot"></span>LIVE</span>
+    <span class="feed-badge" id="feed-badge">NTPC Unchahar</span>
+    <div class="feed-msg" id="feed-msg"></div>
+    <div class="feed-ctrl"><button type="button" id="feed-prev" aria-label="Previous">‹</button><button type="button" id="feed-next" aria-label="Next">›</button></div>
+  </div>
+
+  <div class="list" id="list"></div>
+</main>
+
+<div class="overlay" id="cat-modal">
+  <div class="modal">
+    <h3>Create new folder</h3>
+    <input type="text" id="cat-name-input" maxlength="60" placeholder="e.g. Salary Slips, PF Statements...">
+    <div class="swatch-row" id="swatch-row"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cat-cancel">Cancel</button>
+      <button class="btn btn-primary" id="cat-save">Create</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="overlay" id="move-modal">
+  <div class="modal">
+    <h3>Move to folder</h3>
+    <p class="hint" id="move-file-name" style="word-break:break-word"></p>
+    <div id="move-list" class="move-list"></div>
+    <div class="modal-actions"><button class="btn btn-ghost" id="move-cancel" type="button">Cancel</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="admin-modal">
+  <div class="modal">
+    <h3>Admin Login</h3>
+    <p class="hint">Enter the admin password to upload files, create folders and manage files.</p>
+    <input type="text" id="admin-pass" name="ntpc-pin" class="secret-input" placeholder="Password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="numeric">
+    <p class="hint warn" id="admin-msg" hidden>Wrong password</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="admin-cancel" type="button">Cancel</button>
+      <button class="btn btn-primary" id="admin-login" type="button">Login</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="drive-modal">
+  <div class="modal" style="max-width:580px;width:92vw;max-height:90vh;overflow:auto">
+    <h3>Google Drive Setup</h3>
+    <p class="hint">Files and folders are stored in your Google Drive and shown to every visitor. All setup stays inside this website.</p>
+    <label class="dr-l" for="dr-script">Easy mode: Apps Script Web App URL (leave other fields empty)</label>
+    <input type="text" id="dr-script" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec">
+    <label class="dr-l" for="dr-client">OAuth Client ID (admin upload / delete)</label>
+    <input type="text" id="dr-client" autocomplete="off" spellcheck="false" placeholder="xxxx.apps.googleusercontent.com">
+    <label class="dr-l" for="dr-key">API Key (visitors read files)</label>
+    <input type="text" id="dr-key" autocomplete="off" spellcheck="false" placeholder="AIza...">
+    <label class="dr-l" for="dr-root">Drive Folder ID</label>
+    <input type="text" id="dr-root" autocomplete="off" spellcheck="false" placeholder="Click 'Create Drive folder' or paste an ID">
+    <div class="dr-row">
+      <button class="btn btn-primary" id="dr-signin" type="button">Sign in with Google</button>
+      <button class="btn btn-ghost" id="dr-create" type="button">Create Drive folder</button>
+      <button class="btn btn-ghost" id="dr-migrate" type="button">Move local files to Drive</button>
+    </div>
+    <label class="dr-l" for="dr-snippet">Paste in website code (DRIVE_DEFAULTS) so all visitors see Drive data</label>
+    <textarea id="dr-snippet" rows="3" readonly></textarea>
+    <p class="hint warn" id="dr-msg" hidden></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="dr-close" type="button">Close</button>
+      <button class="btn btn-primary" id="dr-save" type="button">Save &amp; Reload</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  // No default folders — user creates their own via "+ New folder".
+  const DEFAULT_CATEGORIES = [];
+  const SWATCHES = ['#1D4FA6','#2E9E6B','#B8862B','#8446C4','#D8323C','#68758A','#0FA3A3','#C4468C'];
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  let categories = [];
+  let files = [];
+  let activeCategory = 'all';
+  let searchTerm = '';
+  const OTHER_ID = 'other'; // virtual bucket id for files whose folder no longer exists
+
+  const $ = (sel) => document.querySelector(sel);
+  const listEl = $('#list');
+  const catList = $('#cat-list');
+  const toastEl = $('#toast');
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(()=>toastEl.classList.remove('show'), Math.min(12000, Math.max(4500, String(msg).length * 70)));
+  }
+
+  function errMsg(e){ return String((e && e.message) || e || 'unknown error'); }
+  function fmtSize(bytes){
+    if(typeof bytes !== 'number' || isNaN(bytes)) return '—';
+    if(bytes < 1024) return bytes + ' B';
+    if(bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+    return (bytes/1024/1024).toFixed(1) + ' MB';
+  }
+  function badgeDate(ts){
+    const d = new Date(ts);
+    return {day:String(d.getDate()).padStart(2,'0'), month:MONTHS[d.getMonth()]};
+  }
+  function fullPosted(ts){
+    const d = new Date(ts);
+    const dd = String(d.getDate()).padStart(2,'0');
+    const mon = MONTHS[d.getMonth()];
+    let h = d.getHours();
+    const ampm = h>=12?'PM':'AM';
+    h = h%12; if(h===0) h=12;
+    const m = String(d.getMinutes()).padStart(2,'0');
+    return `Posted on ${dd} ${mon} ${d.getFullYear()} ${h}:${m}${ampm}`;
+  }
+  function isRecent(ts){
+    return (Date.now() - ts) < (1000*60*60*24*3); // 3 days
+  }
+  function catColor(catId){
+    const c = categories.find(c=>c.id===catId);
+    return c ? c.color : '#68758A';
+  }
+  function catName(catId){
+    const c = categories.find(c=>c.id===catId);
+    return c ? c.name : 'Other';
+  }
+
+  // ---------- Local storage backend (IndexedDB) ----------
+  // Everything (folders, file info, file contents) is stored inside this
+  // browser only. No online storage or network connection is used.
+  const DB_NAME = 'ntpc_locker_db';
+  const DB_VERSION = 1;
+  let dbPromise = null;
+  function openDB(){
+    if(dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject)=>{
+      if(!window.indexedDB){ reject(new Error('IndexedDB is not supported in this browser')); return; }
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = ()=>{
+        const db = req.result;
+        if(!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', {keyPath:'id'});
+        if(!db.objectStoreNames.contains('blobs')) db.createObjectStore('blobs');
+        if(!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      };
+      req.onsuccess = ()=> resolve(req.result);
+      req.onerror = ()=> reject(req.error || new Error('db-open-failed'));
+    });
+    return dbPromise;
+  }
+  function idbRun(storeNames, mode, fn){
+    return openDB().then(db => new Promise((resolve, reject)=>{
+      const tx = db.transaction(storeNames, mode);
+      let result;
+      Promise.resolve(fn(tx)).then(r=>{ result = r; }).catch(err=>{ try{ tx.abort(); }catch(e){} reject(err); });
+      tx.oncomplete = ()=> resolve(result);
+      tx.onerror = ()=> reject(tx.error || new Error('db-error'));
+      tx.onabort = ()=> reject(tx.error || new Error('db-aborted'));
+    }));
+  }
+  function reqP(req){
+    return new Promise((resolve, reject)=>{
+      req.onsuccess = ()=> resolve(req.result);
+      req.onerror = ()=> reject(req.error);
+    });
+  }
+
+  const localDB = {
+    async init(){
+      return idbRun(['meta','kv'], 'readonly', async tx=>{
+        const cats = await reqP(tx.objectStore('kv').get('categories'));
+        const metas = await reqP(tx.objectStore('meta').getAll());
+        return {categories: cats || [], files: metas || []};
+      });
+    },
+    async saveCategories(cats){
+      return idbRun(['kv'], 'readwrite', async tx=>{
+        await reqP(tx.objectStore('kv').put(cats, 'categories'));
+      });
+    },
+    async addFile(meta, blob){
+      return idbRun(['meta','blobs'], 'readwrite', async tx=>{
+        await reqP(tx.objectStore('blobs').put(blob, meta.id));
+        await reqP(tx.objectStore('meta').put(meta));
+      });
+    },
+    async getBlob(id){
+      return idbRun(['blobs'], 'readonly', tx => reqP(tx.objectStore('blobs').get(id)));
+    },
+    async putMeta(meta){
+      const clean = {};
+      Object.keys(meta).forEach(k=>{ if(k.charAt(0) !== '_') clean[k] = meta[k]; });
+      return idbRun(['meta'], 'readwrite', async tx=>{
+        await reqP(tx.objectStore('meta').put(clean));
+      });
+    },
+    async putBlob(id, blob){
+      return idbRun(['blobs'], 'readwrite', async tx=>{
+        await reqP(tx.objectStore('blobs').put(blob, id));
+      });
+    },
+    async moveFile(id, category){
+      return idbRun(['meta'], 'readwrite', async tx=>{
+        const st = tx.objectStore('meta');
+        const m = await reqP(st.get(id));
+        if(!m) throw new Error('file-not-found');
+        m.category = category;
+        await reqP(st.put(m));
+      });
+    },
+    async deleteFile(id){
+      return idbRun(['meta','blobs'], 'readwrite', async tx=>{
+        await reqP(tx.objectStore('meta').delete(id));
+        await reqP(tx.objectStore('blobs').delete(id));
+      });
+    }
+  };
+
+  // ---------- Google Drive backend ----------
+  // Fill these once (or use the in-site "Google Drive Setup" panel) so EVERY visitor reads from Drive.
+  const DRIVE_DEFAULTS = {clientId:'', apiKey:'', rootId:'', scriptUrl:'https://script.google.com/macros/s/AKfycbxUS780gQlXbsnCt12Pu_BMUoypOAplYeSmU7kgesOVWy0B7-aYWuAYPQrB5QCTmt2oCQ/exec'};
+  const DRIVE_CFG_KEY = 'ntpc_drive_cfg';
+  function toTs(v){ const n = Number(v); if(n > 0) return n; const d = Date.parse(v); return d > 0 ? d : 0; }
+  const INDEX_NAME = 'ntpc_locker_index.json';
+  const DRIVE_API = 'https://www.googleapis.com/drive/v3';
+  const DRIVE_UP = 'https://www.googleapis.com/upload/drive/v3';
+  const driveCfg = Object.assign({}, DRIVE_DEFAULTS);
+  try{ const st = JSON.parse(localStorage.getItem(DRIVE_CFG_KEY) || 'null'); if(st) ['clientId','apiKey','rootId','scriptUrl'].forEach(k=>{ if(st[k]) driveCfg[k] = st[k]; }); }catch(e){}
+  let driveOnline = false, indexId = null, gToken = null, gExp = 0, tokenP = null, idxChain = Promise.resolve(), idxPending = null;
+  const scriptMode = ()=> !!driveCfg.scriptUrl;
+  const canRead = ()=> scriptMode() || !!(driveCfg.apiKey && driveCfg.rootId);
+  const canWrite = ()=> scriptMode() || !!(driveCfg.clientId && driveCfg.apiKey);
+  let adminPass = ''; try{ adminPass = sessionStorage.getItem('ntpc_admin_pass') || ''; }catch(e){}
+  const useDrive = ()=> canRead() && canWrite() && driveOnline;
+  const tokenValid = ()=> scriptMode() || !!gToken && Date.now() < gExp - 60000;
+  const keyQ = ()=> 'key=' + encodeURIComponent(driveCfg.apiKey);
+  function driveBlocked(){
+    if(driveLoading && canRead() && canWrite()){ toast('Still syncing with Google Drive — try again in a moment'); return true; }
+    if(canRead() && canWrite() && !driveOnline){ toast('Google Drive is not reachable — reload the page and try again'); return true; }
+    return false;
+  }
+  function loadGsi(){
+    return new Promise((res, rej)=>{
+      if(window.google && google.accounts && google.accounts.oauth2) return res();
+      const sc = document.createElement('script');
+      sc.src = 'https://accounts.google.com/gsi/client';
+      sc.onload = ()=> res();
+      sc.onerror = ()=> rej(new Error('Could not load Google sign-in (check internet)'));
+      document.head.appendChild(sc);
+    });
+  }
+  function getToken(){
+    if(scriptMode()) return Promise.resolve('script');
+    if(tokenValid()) return Promise.resolve(gToken);
+    if(tokenP) return tokenP;
+    if(!driveCfg.clientId) return Promise.reject(new Error('Client ID not set'));
+    tokenP = loadGsi().then(()=> new Promise((resolve, reject)=>{
+      const tc = google.accounts.oauth2.initTokenClient({
+        client_id: driveCfg.clientId,
+        scope: 'https://www.googleapis.com/auth/drive.file',
+        callback: (r)=>{
+          if(r.error){ reject(new Error(r.error_description || r.error)); return; }
+          gToken = r.access_token; gExp = Date.now() + (r.expires_in || 3600) * 1000;
+          updateDriveChip(); resolve(gToken);
+        },
+        error_callback: (e)=> reject(new Error((e && e.type) || 'sign-in cancelled or pop-up blocked'))
+      });
+      tc.requestAccessToken({});
+    })).finally(()=>{ tokenP = null; });
+    return tokenP;
+  }
+  async function gfetch(url, opt, auth){
+    opt = opt || {};
+    opt.headers = Object.assign({}, opt.headers);
+    if(auth) opt.headers.Authorization = 'Bearer ' + await getToken();
+    const r = await fetch(url, opt);
+    if(!r.ok){
+      let m = '';
+      try{ m = (await r.json()).error.message; }catch(e){}
+      throw new Error(m || ('Drive error ' + r.status));
+    }
+    return r;
+  }
+  async function driveLoad(){
+    if(scriptMode()) return scriptLoad();
+    const q = encodeURIComponent(`'${driveCfg.rootId}' in parents and trashed=false`);
+    let all = [], tok = '';
+    do{
+      const r = await gfetch(`${DRIVE_API}/files?q=${q}&pageSize=1000&fields=nextPageToken,files(id,name,size,mimeType,createdTime)&${keyQ()}${tok ? '&pageToken=' + encodeURIComponent(tok) : ''}`);
+      const j = await r.json();
+      all = all.concat(j.files || []); tok = j.nextPageToken || '';
+    }while(tok);
+    let idx = {categories:[], meta:{}};
+    const ix = all.find(x=>x.name === INDEX_NAME);
+    indexId = ix ? ix.id : null;
+    if(ix){
+      // If this fails we abort (never continue with an empty index, or a later save would wipe folders).
+      const r = await gfetch(`${DRIVE_API}/files/${ix.id}?alt=media&${keyQ()}&_=${Date.now()}`);
+      idx = Object.assign(idx, await r.json());
+    }
+    const meta = idx.meta || {};
+    return {
+      categories: idx.categories || [],
+      files: all.filter(x=>x.name !== INDEX_NAME && x.mimeType !== 'application/vnd.google-apps.folder').map(x=>({
+        id:x.id, name:x.name, size:Number(x.size) || 0, type:x.mimeType,
+        category:(meta[x.id] && meta[x.id].category) || OTHER_ID,
+        addedAt:toTs(meta[x.id] && meta[x.id].addedAt) || toTs(x.createdTime) || Date.now(),
+        drive:true
+      }))
+    };
+  }
+  function driveSaveIndex(){
+    const run = async ()=>{
+      const meta = {};
+      files.forEach(f=>{ if(f.drive && !f._uploading){ meta[f.id] = {category:f.category, addedAt:f.addedAt}; (f._dups || []).forEach(d=>{ meta[d] = {category:f.category, addedAt:f.addedAt}; }); } });
+      const body = JSON.stringify({v:1, categories, meta});
+      if(scriptMode()){
+        const payload = {v:1, categories, meta};
+        try{ await scriptPost({a:'saveIndex', index:payload}); }
+        catch(e1){ await new Promise(r=>setTimeout(r, 700)); await scriptPost({a:'saveIndex', index:payload}); }
+        return;
+      }
+      if(indexId){
+        await gfetch(`${DRIVE_UP}/files/${indexId}?uploadType=media`, {method:'PATCH', headers:{'Content-Type':'application/json'}, body}, true);
+      }else{
+        const b = 'b' + Date.now();
+        const md = JSON.stringify({name:INDEX_NAME, parents:[driveCfg.rootId], mimeType:'application/json'});
+        const mp = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${md}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`;
+        const r = await gfetch(`${DRIVE_UP}/files?uploadType=multipart&fields=id`, {method:'POST', headers:{'Content-Type':'multipart/related; boundary=' + b}, body:mp}, true);
+        indexId = (await r.json()).id;
+      }
+    };
+    // Serialised AND coalesced: saves never overwrite each other out of order, and several quick
+    // changes that are still waiting share one save that always writes the latest state.
+    if(idxPending) return idxPending;
+    idxPending = idxChain.catch(()=>{}).then(()=>{ idxPending = null; return run(); });
+    idxChain = idxPending;
+    return idxPending;
+  }
+  async function driveUpload(file, cat, uid){
+    if(scriptMode()) return scriptUpload(file, cat, uid);
+    const type = file.type || 'application/octet-stream';
+    const init = await gfetch(`${DRIVE_UP}/files?uploadType=resumable&fields=id`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json; charset=UTF-8', 'X-Upload-Content-Type':type},
+      body:JSON.stringify({name:file.name, parents:[driveCfg.rootId]})
+    }, true);
+    const loc = init.headers.get('Location');
+    if(!loc) throw new Error('Drive upload URL missing');
+    const r = await fetch(loc, {method:'PUT', headers:{'Content-Type':type}, body:file});
+    if(!r.ok) throw new Error('Upload failed (' + r.status + ')');
+    return r.json();
+  }
+  async function driveCreateRoot(){
+    const r = await gfetch(`${DRIVE_API}/files?fields=id`, {method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name:'NTPC Locker', mimeType:'application/vnd.google-apps.folder'})}, true);
+    const id = (await r.json()).id;
+    await gfetch(`${DRIVE_API}/files/${id}/permissions`, {method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({role:'reader', type:'anyone'})}, true);
+    return id;
+  }
+  // ---- Apps Script mode (no Cloud Console needed) ----
+  async function scriptJson(r){
+    let j;
+    try{ j = await r.json(); }
+    catch(e){ throw new Error('Apps Script did not return data — redeploy it as Web App with access "Anyone"'); }
+    if(j && j.error) throw new Error(j.error);
+    return j;
+  }
+  const NET_ERR = 'Could not reach Google Apps Script — check internet, and that the Web App is deployed with access "Anyone"';
+  // fetch with a time limit, so a stuck Apps Script call can never leave the page loading forever.
+  async function fetchT(url, opt, ms){
+    const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const t = ctl ? setTimeout(()=>ctl.abort(), ms) : 0;
+    try{ return await fetch(url, Object.assign({}, opt, ctl ? {signal:ctl.signal} : {})); }
+    finally{ clearTimeout(t); }
+  }
+  const TIMEOUT_ERR = 'Google Apps Script took too long to respond — please try again';
+  async function scriptPost(o, ms){
+    o.pass = adminPass;
+    let r;
+    try{ r = await fetchT(driveCfg.scriptUrl, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(o)}, ms || 60000); }
+    catch(e){ throw new Error(e && e.name === 'AbortError' ? TIMEOUT_ERR : NET_ERR); }
+    return scriptJson(r);
+  }
+  async function scriptGet(q, ms){
+    let r;
+    try{ r = await fetchT(driveCfg.scriptUrl + (driveCfg.scriptUrl.indexOf('?') > -1 ? '&' : '?') + q + '&_=' + Date.now(), {}, ms || 30000); }
+    catch(e){ throw new Error(e && e.name === 'AbortError' ? TIMEOUT_ERR : NET_ERR); }
+    return scriptJson(r);
+  }
+  async function scriptLoad(){
+    const j = await scriptGet('a=list');
+    const idx = j.index || {}, meta = idx.meta || {};
+    return {
+      categories: idx.categories || [],
+      files: (j.files || []).map(x=>({id:x.id, name:x.name, size:Number(x.size) || 0, type:x.type,
+        category:(meta[x.id] && meta[x.id].category) || OTHER_ID,
+        addedAt:toTs(meta[x.id] && meta[x.id].addedAt) || toTs(x.created) || Date.now(), drive:true}))
+    };
+  }
+  async function scriptUpload(file, cat, uid){
+    if(file.size > 25*1024*1024) throw new Error('max 25 MB per file in Apps Script mode');
+    const data = await new Promise((res, rej)=>{ const r = new FileReader(); r.onload = ()=>res(String(r.result).split(',')[1] || ''); r.onerror = ()=>rej(r.error); r.readAsDataURL(file); });
+    return scriptPost({a:'upload', cat, uid, name:file.name, type:file.type || 'application/octet-stream', data}, 300000);
+  }
+  async function driveGetBlob(f){
+    if(scriptMode()){ const j = await scriptGet('a=get&id=' + encodeURIComponent(f.id), 180000); return base64ToBlobFast(j.data, j.type || f.type); }
+    return (await gfetch(`${DRIVE_API}/files/${f.id}?alt=media&${keyQ()}`)).blob();
+  }
+  async function driveDelete(f){
+    if(scriptMode()) return scriptPost({a:'delete', id:f.id});
+    await gfetch(`${DRIVE_API}/files/${f.id}`, {method:'DELETE'}, true);
+  }
+  function updateDriveChip(){
+    const c = $('#drive-chip'); if(!c) return;
+    let t = '', show = true;
+    if(!canRead()){ t = '☁ Set up Google Drive'; show = isAdmin; }
+    else if(driveLoading){ show = false; }   // still loading: never flash a false "offline" warning
+    else if(!driveOnline){ t = '☁ Drive offline — this device only'; }
+    else{ show = false; }   // synced: badge hidden (offline / setup warnings still show)
+    c.textContent = t;
+    c.style.display = show ? '' : 'none';
+    c.className = 'drive-chip' + (driveOnline ? ' ok' : '');
+    const rail = document.querySelector('.rail'); if(rail) rail.classList.toggle('chip-on', show);
+  }
+  function drMsg(t){ const m = $('#dr-msg'); m.textContent = t || ''; m.hidden = !t; }
+  function drRead(){ return {scriptUrl:$('#dr-script').value.trim(), clientId:$('#dr-client').value.trim(), apiKey:$('#dr-key').value.trim(), rootId:$('#dr-root').value.trim()}; }
+  function drSnippet(){ const v = drRead(); $('#dr-snippet').value = `const DRIVE_DEFAULTS = ${JSON.stringify(v)};`; }
+  function drStore(){
+    const v = drRead();
+    Object.assign(driveCfg, v);
+    try{ localStorage.setItem(DRIVE_CFG_KEY, JSON.stringify(v)); }catch(e){}
+  }
+  function openDriveModal(){
+    $('#dr-script').value = driveCfg.scriptUrl; $('#dr-client').value = driveCfg.clientId; $('#dr-key').value = driveCfg.apiKey; $('#dr-root').value = driveCfg.rootId;
+    drMsg(''); drSnippet(); $('#drive-modal').classList.add('show');
+  }
+  $('#drive-chip').onclick = ()=>{ if(isAdmin) openDriveModal(); };
+  // Admin shortcut (Ctrl+Shift+D) to open Drive setup while the "synced" badge is hidden.
+  document.addEventListener('keydown', (e)=>{ if(isAdmin && e.ctrlKey && e.shiftKey && (e.key === 'D' || e.key === 'd')){ e.preventDefault(); openDriveModal(); } });
+  ['dr-script','dr-client','dr-key','dr-root'].forEach(id=> $('#'+id).addEventListener('input', drSnippet));
+  $('#dr-close').onclick = ()=> $('#drive-modal').classList.remove('show');
+  $('#drive-modal').addEventListener('click', (e)=>{ if(e.target.id === 'drive-modal') $('#drive-modal').classList.remove('show'); });
+  $('#dr-save').onclick = ()=>{ drStore(); $('#drive-modal').classList.remove('show'); loadAll(); };
+  $('#dr-signin').onclick = async ()=>{
+    drStore(); drMsg('');
+    try{ await getToken(); toast('Google account connected'); }catch(e){ drMsg('Sign-in failed — ' + e.message); }
+  };
+  $('#dr-create').onclick = async ()=>{
+    drStore(); drMsg('');
+    if(!driveCfg.clientId || !driveCfg.apiKey){ drMsg('Enter Client ID and API Key first'); return; }
+    try{
+      const id = await driveCreateRoot();
+      $('#dr-root').value = id; drSnippet(); drStore();
+      drMsg('Folder "NTPC Locker" created in your Drive and shared as view-only. Now click Save & Reload.');
+    }catch(e){ drMsg('Could not create folder — ' + e.message); }
+  };
+  $('#dr-migrate').onclick = async ()=>{
+    drMsg('');
+    const locals = files.filter(f=>!f.drive && !f._uploading);
+    if(!locals.length){ drMsg('No local files found on this device.'); return; }
+    if(!useDrive()){ drMsg('Save the setup and reload first, so Drive is connected.'); return; }
+    let ok = 0;
+    try{
+      await getToken();
+      for(const f of locals){
+        try{
+          const blob = await localDB.getBlob(f.id); if(!blob) continue;
+          const d = await driveUpload(new File([blob], f.name, {type:f.type}), f.category, f.id);
+          files[files.indexOf(f)] = {id:d.id, name:f.name, size:f.size, type:f.type, category:f.category, addedAt:f.addedAt, drive:true};
+          await localDB.deleteFile(f.id); ok++;
+          toast(`Moving to Drive ${ok} of ${locals.length}…`);
+        }catch(e){ console.error('Migrate failed', f.name, e); }
+      }
+      await saveCategories();
+    }catch(e){ drMsg('Move failed — ' + e.message); }
+    renderCategories(); renderList();
+    drMsg(`${ok} of ${locals.length} file(s) moved to Google Drive.`);
+  };
+
+  // ---------- Storage ----------
+  function renderSkeleton(){
+    listEl.innerHTML = Array.from({length:4}).map(()=>`
+      <div class="row">
+        <div class="date-badge skeleton-block" style="border:none;"></div>
+        <div class="row-body">
+          <div class="skeleton-line" style="width:${40+Math.random()*30|0}%;"></div>
+          <div class="skeleton-line" style="width:${20+Math.random()*15|0}%;margin-top:9px;"></div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Last good Drive list is kept on this device, so the page can show it instantly
+  // and then quietly refresh it from Drive (stale-while-revalidate).
+  const LIST_CACHE_KEY = 'ntpc_list_cache_v1';
+  let driveLoading = canRead(), listCacheTimer = 0, lastLoadAt = Date.now();
+  const listSource = ()=> scriptMode() ? driveCfg.scriptUrl : (driveCfg.rootId + '|' + driveCfg.apiKey);
+  function readListCache(){
+    try{
+      const c = JSON.parse(localStorage.getItem(LIST_CACHE_KEY) || 'null');
+      if(c && c.u === listSource() && Array.isArray(c.categories) && Array.isArray(c.files)) return c;
+    }catch(e){}
+    return null;
+  }
+  function saveListCache(){
+    clearTimeout(listCacheTimer);
+    listCacheTimer = setTimeout(()=>{
+      if(!driveOnline) return;   // never overwrite the saved list with a partial / offline view
+      try{
+        localStorage.setItem(LIST_CACHE_KEY, JSON.stringify({u:listSource(), categories,
+          files:files.filter(f=>f.drive && !f._uploading).map(f=>({id:f.id, name:f.name, size:f.size, type:f.type, category:f.category, addedAt:f.addedAt, drive:true}))}));
+      }catch(e){}
+    }, 300);
+  }
+  // ---------- Folder list clean-up (fixes "folders appear twice") ----------
+  // Folders can end up duplicated when the same folder name exists under two different ids
+  // (old local copy + Drive copy, two admins/devices creating it, a double click, or a user folder
+  // called "Other" next to the built-in "Other"). This merges them into one and re-points files.
+  const COLOR_RE = /^#[0-9a-fA-F]{3,8}$/;
+  function normName(x){ return String(x == null ? '' : x).replace(/\s+/g, ' ').trim(); }
+  // Removes duplicate file rows: same id twice, or the same file (folder + name + size) twice.
+  // Drive copies win over this-device copies. Extra Drive copies are remembered in _dups so that
+  // Delete / Change-folder act on all of them and the duplicate can never "come back".
+  function dedupeFiles(){
+    const seenId = new Map(), seenKey = new Map(), out = [];
+    let changed = false;
+    files.slice().sort((a,b)=> (b.drive?1:0) - (a.drive?1:0)).forEach(f=>{
+      if(!f || f._uploading){ if(f) out.push(f); return; }
+      if(seenId.has(f.id)){ changed = true; return; }
+      seenId.set(f.id, f);
+      const k = [f.category, normName(f.name).toLowerCase(), f.size].join('|');
+      const first = seenKey.get(k);
+      if(first){
+        changed = true;
+        if(f.drive && first.drive){ (first._dups = first._dups || []).push(f.id); }
+        return;
+      }
+      seenKey.set(k, f); out.push(f);
+    });
+    files = out;
+    return changed;
+  }
+  function normalizeState(){
+    const byId = new Set(), byName = new Map(), remap = new Map(), out = [];
+    let changed = false;
+    (Array.isArray(categories) ? categories : []).forEach(c=>{
+      if(!c || typeof c !== 'object'){ changed = true; return; }
+      const id = c.id == null ? '' : String(c.id), name = normName(c.name);
+      if(!id || !name){ changed = true; return; }
+      const key = name.toLowerCase();
+      if(key === OTHER_ID){ remap.set(id, OTHER_ID); changed = true; return; }   // reserved name: merge into built-in Other
+      if(byId.has(id)){ changed = true; return; }
+      if(byName.has(key)){ remap.set(id, byName.get(key)); changed = true; return; }
+      const color = COLOR_RE.test(String(c.color || '')) ? c.color : SWATCHES[0];
+      if(name !== c.name || color !== c.color || id !== c.id) changed = true;
+      byId.add(id); byName.set(key, id); out.push({id, name, color});
+    });
+    categories = out;
+    const moved = [];
+    files.forEach(f=>{ if(remap.has(f.category)){ f.category = remap.get(f.category); moved.push(f); } });
+    dedupeFiles();
+    return {changed: changed || moved.length > 0, moved};
+  }
+  // If a clean-up changed anything, the admin's browser quietly saves the cleaned list back.
+  function healAfterLoad(r){
+    if(!r || !r.changed || !isAdmin) return;
+    setTimeout(async ()=>{
+      try{ await saveCategories(); }catch(e){ console.warn('folder clean-up not saved', e); }
+      for(const f of r.moved){ if(!f.drive){ try{ await localDB.moveFile(f.id, f.category); }catch(e){} } }
+    }, 800);
+  }
+
+  let loadSeq = 0, opsBusy = 0, loadRetryT = 0;
+  async function loadAll(){
+    // Never replace the screen while an upload / folder change is still being saved.
+    if(opsBusy > 0 || files.some(f=>f._uploading)){ clearTimeout(loadRetryT); loadRetryT = setTimeout(loadAll, 2500); return; }
+    const seq = ++loadSeq;   // if two loads overlap, only the newest one may touch the screen
+    lastLoadAt = Date.now();
+    const cached = canRead() ? readListCache() : null;
+    if(cached){ categories = cached.categories.slice(); files = cached.files.slice(); normalizeState(); renderCategories(); renderList(); }
+    else renderSkeleton();
+    driveLoading = canRead();
+    try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+    let heal = null;
+    try{
+      let res = {categories:[], files:[]};
+      // Start the Drive request right away, in parallel with reading this device's local data.
+      const driveP = canRead() ? driveLoad().then(d=>({d}), de=>({de})) : null;
+      try{ res = await localDB.init(); }catch(le){ console.error(le); if(!canRead()) throw le; }
+      const lc = res.categories || [], lf = res.files || [];
+      if(canRead()){
+        const dr = await driveP;
+        if(seq !== loadSeq) return;
+        if(dr.d){
+          const d = dr.d;
+          categories = d.categories.slice();
+          // Only while un-moved local files exist, also show their old folders (merged by id AND name).
+          if(lf.length) lc.forEach(c=>{ if(!categories.some(x=>x.id === c.id)) categories.push(c); });
+          files = d.files.concat(lf);
+          driveOnline = true;
+          persistPurge();
+        }else{
+          const de = dr.de;
+          driveOnline = false; console.error(de);
+          if(cached){
+            toast('Google Drive could not be refreshed — showing the last saved list.');
+            categories = cached.categories.slice(); files = cached.files.concat(lf);
+          }else{
+            toast('Google Drive could not be loaded — ' + (de.message || de) + '. Showing this device only.');
+            categories = lc.slice(); files = lf;
+          }
+        }
+      }else{
+        if(seq !== loadSeq) return;
+        categories = lc.length ? lc : DEFAULT_CATEGORIES.slice();
+        files = lf;
+      }
+      heal = normalizeState();
+    }catch(e){
+      if(seq !== loadSeq) return;
+      console.error('Local load failed:', e);
+      categories = DEFAULT_CATEGORIES.slice();
+      files = [];
+      toast('Could not open local storage — ' + ((e && e.message) || 'unknown error'));
+    }
+    if(seq !== loadSeq) return;
+    driveLoading = false;
+    renderCategories();
+    renderList();
+    updateDriveChip();
+    healAfterLoad(heal);
+  }
+  async function saveCategories(){
+    normalizeState();   // never write duplicate / invalid folders back to Drive
+    if(canRead() && canWrite() && !driveOnline) throw new Error('Google Drive is offline — reload the page and try again');
+    if(useDrive()){
+      await driveSaveIndex();
+      try{ await localDB.saveCategories(categories); }catch(e){ console.warn('local folder copy not saved', e); }
+    }else{
+      await localDB.saveCategories(categories);
+    }
+  }
+
+  // ---------- Render ----------
+  // Batches renderCategories()+renderList() calls into a single paint per
+  // animation frame. Useful when many updates fire in quick succession
+  // (e.g. several files uploading concurrently) so the list isn't rebuilt
+  // from scratch dozens of times per second.
+  let renderQueued = false;
+  function scheduleRender(){
+    if(renderQueued) return;
+    renderQueued = true;
+    requestAnimationFrame(()=>{
+      renderQueued = false;
+      renderCategories();
+      renderList();
+    });
+  }
+  function renderCategories(){
+    catList.innerHTML = '';
+    const allLi = document.createElement('li');
+    allLi.className = 'cat-item' + (activeCategory==='all' ? ' active' : '');
+    allLi.innerHTML = `<span class="cat-name"><span class="cat-swatch" style="background:#1D4FA6"></span>All Files</span><span class="cat-count">${files.filter(f=>!f._uploading).length}</span>`;
+    allLi.onclick = ()=>{ activeCategory='all'; renderCategories(); renderList(); };
+    catList.appendChild(allLi);
+
+    // Count files per category (and orphans) in a single pass instead of
+    // re-scanning the whole files array once per folder — keeps the
+    // sidebar snappy even with a large number of files.
+    const validIds = new Set(categories.map(c=>c.id));
+    const counts = new Map();
+    let orphanCount = 0;
+    files.forEach(f=>{
+      if(f._uploading) return;
+      if(validIds.has(f.category)) counts.set(f.category, (counts.get(f.category)||0)+1);
+      else orphanCount++;
+    });
+
+    if(!driveLoading && ((activeCategory === OTHER_ID && !orphanCount) || (activeCategory !== 'all' && activeCategory !== OTHER_ID && !validIds.has(activeCategory)))){
+      activeCategory = 'all'; allLi.classList.add('active');
+    }
+
+    categories.forEach(cat=>{
+      const count = counts.get(cat.id) || 0;
+      const li = document.createElement('li');
+      li.className = 'cat-item' + (activeCategory===cat.id ? ' active' : '');
+      li.innerHTML = `<span class="cat-name"><span class="cat-swatch" style="background:${escapeHtml(cat.color)}"></span>${escapeHtml(cat.name)}</span><span style="display:flex;align-items:center;gap:4px;"><span class="cat-count">${count}</span><button class="cat-del" data-act="del-cat" title="Delete folder">×</button></span>`;
+      li.onclick = (e)=>{ if(e.target.dataset.act==='del-cat') return; activeCategory=cat.id; renderCategories(); renderList(); };
+      const delBtn = li.querySelector('[data-act=del-cat]');
+      if(delBtn) delBtn.onclick = (e)=>{ e.stopPropagation(); deleteCategory(cat); };
+      catList.appendChild(li);
+    });
+
+    // Files uploaded while "All Files" was active (or left over from a deleted folder) are
+    // tagged with a category id that doesn't match any real folder. Without this, those files
+    // are only reachable from "All Files" and can never be filtered on their own — show them
+    // as a virtual "Other" folder instead.
+    if(orphanCount > 0){
+      const li = document.createElement('li');
+      li.className = 'cat-item' + (activeCategory===OTHER_ID ? ' active' : '');
+      li.innerHTML = `<span class="cat-name"><span class="cat-swatch" style="background:#68758A"></span>Other</span><span class="cat-count">${orphanCount}</span>`;
+      li.onclick = ()=>{ activeCategory=OTHER_ID; renderCategories(); renderList(); };
+      catList.appendChild(li);
+    }
+    catList.querySelectorAll('.cat-item').forEach(li=>{
+      li.setAttribute('role', 'button'); li.tabIndex = 0;
+      li.addEventListener('keydown', (e)=>{ if(e.target === li && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); li.click(); } });
+    });
+  }
+
+  async function deleteCategory(cat){
+    if(!isAdmin){ toast('Admin login required'); return; }
+    if(driveBlocked()) return;
+    if(!confirm(`Delete folder "${cat.name}"? Files inside will move to Other.`)) return;
+    const prevCategories = categories;
+    const prevActive = activeCategory;
+    // Optimistic: remove the folder from view immediately; save locally
+    // and roll back only if that fails.
+    categories = categories.filter(c=>c.id!==cat.id);
+    if(activeCategory===cat.id) activeCategory='all';
+    renderCategories();
+    renderList();
+    opsBusy++;
+    try{
+      await saveCategories();
+      toast('Folder deleted');
+    }catch(e){
+      categories = prevCategories;
+      activeCategory = prevActive;
+      console.error('Folder delete failed', e);
+      renderCategories();
+      renderList();
+      toast('Could not delete folder — ' + errMsg(e));
+    }finally{ opsBusy--; }
+  }
+
+  function escapeHtml(s){
+    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  function renderList(){
+    let list = files.slice().sort((a,b)=>b.addedAt-a.addedAt);
+    if(activeCategory === OTHER_ID){
+      list = list.filter(f => !categories.some(c => c.id === f.category));
+    }else if(activeCategory !== 'all'){
+      list = list.filter(f=>f.category===activeCategory);
+    }
+    const q = searchTerm.trim().toLowerCase();
+    if(q) list = list.filter(f=>f.name.toLowerCase().includes(q));
+
+    saveListCache();
+    listEl.innerHTML = '';
+    if(list.length === 0){
+      const searching = !!searchTerm.trim();
+      const hint = searching ? 'Try a different search term.' : (isAdmin ? 'Click the upload button or drag and drop a file.' : 'No files have been shared here yet.');
+      listEl.innerHTML = `<div class="empty"><div class="big">${searching ? 'No files found' : 'Nothing here yet'}</div><div>${hint}</div></div>`;
+      return;
+    }
+
+    list.forEach(f=>{
+      const dt = badgeDate(f.addedAt);
+      const row = document.createElement('div');
+
+      if(f._uploading){
+        row.className = 'row row-uploading';
+        row.innerHTML = `
+          <div class="date-badge"><span class="upload-spin"></span></div>
+          <div class="row-body">
+            <div class="row-title" style="color:var(--muted);cursor:default;">${escapeHtml(f.name)}</div>
+            <div class="row-meta"><span>Uploading…</span></div>
+          </div>
+        `;
+        listEl.appendChild(row);
+        return;
+      }
+
+      row.className = 'row';
+      row.innerHTML = `
+        <div class="date-badge">
+          ${isRecent(f.addedAt) ? '<span class="new-ribbon">NEW</span>' : ''}
+          ${dt.day} ${dt.month}
+        </div>
+        <div class="row-body">
+          <div class="row-title">${escapeHtml(f.name)}</div>
+          <div class="row-meta">
+            <span class="tag" style="background:${escapeHtml(catColor(f.category))}22;color:${escapeHtml(catColor(f.category))}">${escapeHtml(catName(f.category))}</span>
+          </div>
+        </div>
+        <div class="row-actions">
+          ${isHtmlFile(f, f.type) ? '' : `<button class="icon-btn" data-act="download" title="Download">⬇</button>`}
+          
+          <div class="row-menu">
+            <button class="icon-btn" data-act="menu" title="More">⋮</button>
+            <div class="row-menu-list">
+              <button data-act="move">Change folder</button>
+              <button data-act="delete" class="danger">Delete</button>
+            </div>
+          </div>
+        </div>
+      `;
+      const titleEl = row.querySelector('.row-title');
+      titleEl.onclick = ()=>openViewer(f);
+      titleEl.tabIndex = 0; titleEl.setAttribute('role','button');
+      titleEl.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openViewer(f); } });
+      let pfT = 0;
+      titleEl.addEventListener('pointerenter', ()=>{ clearTimeout(pfT); pfT = setTimeout(()=>prefetch(f), 150); });
+      titleEl.addEventListener('pointerleave', ()=> clearTimeout(pfT));
+      titleEl.addEventListener('pointerdown', ()=> prefetch(f));
+      const dlBtn = row.querySelector('[data-act=download]');
+      if(dlBtn){ dlBtn.onclick = ()=>downloadFile(f, dlBtn); dlBtn.addEventListener('pointerenter', ()=>prefetch(f)); }
+      const menu = row.querySelector('.row-menu');
+      if(menu){
+        row.querySelector('[data-act=menu]').onclick = (e)=>{
+          e.stopPropagation();
+          document.querySelectorAll('.row-menu.open').forEach(m=>{ if(m!==menu) m.classList.remove('open'); });
+          menu.classList.toggle('open');
+        };
+        row.querySelector('[data-act=move]').onclick = ()=>{ moveFile(f); };
+        row.querySelector('[data-act=delete]').onclick = ()=>{ deleteFile(f); };
+      }
+      listEl.appendChild(row);
+    });
+  }
+  document.addEventListener('click', ()=>{
+    document.querySelectorAll('.row-menu.open').forEach(m=>m.classList.remove('open'));
+  });
+
+  // ---------- File ops ----------
+  const inflightUploads = new Set();   // blocks a second upload of the same file while the first is still running
+  async function handleFiles(fileList){
+    if(!isAdmin){ toast('Admin login required'); return; }
+    const arr = Array.from(fileList);
+    if(driveBlocked()) return;
+    if(arr.length === 0) return;
+    const targetCategory = activeCategory !== 'all' ? activeCategory : OTHER_ID;
+    const valid = [];
+    for(const file of arr){
+      if(file.size === 0){
+        toast(`${file.name} is empty (0 KB)`);
+        continue;
+      }
+      if(inflightUploads.has(targetCategory + '|' + file.name + '|' + file.size) || files.some(x=>x.category === targetCategory && x.name === file.name && x.size === file.size) || valid.some(v=>v.name === file.name && v.size === file.size)){
+        toast(`${file.name} is already in this folder — skipped`);
+        continue;
+      }
+      const maxMB = scriptMode() ? 25 : 100;
+      if(file.size > maxMB*1024*1024){
+        toast(`${file.name} is too large (max ${maxMB}MB)`);
+        continue;
+      }
+      valid.push(file);
+    }
+    if(valid.length === 0) return;
+    let lockKeys = valid.map(v=> targetCategory + '|' + v.name + '|' + v.size);
+    lockKeys.forEach(k=> inflightUploads.add(k));
+
+    if(useDrive()){ try{ await getToken(); }catch(e){ toast('Google Drive sign-in needed — ' + e.message); lockKeys.forEach(k=> inflightUploads.delete(k)); return; } }
+    const total = valid.length;
+    opsBusy++;
+    let done = 0, failed = 0;
+    toast(total > 1 ? `Uploading 0 of ${total}...` : 'Uploading...');
+
+    const CONCURRENCY = 3;
+    let cursor = 0;
+    let lastErr = '';
+    async function worker(){
+      while(cursor < valid.length){
+        const file = valid[cursor++];
+        // Show the file in the list immediately, before the network call even starts.
+        const placeholder = {
+          id: 'temp_' + Date.now() + '_' + Math.random().toString(36).slice(2),
+          name: file.name,
+          size: file.size,
+          type: file.type || 'application/octet-stream',
+          category: targetCategory,
+          addedAt: Date.now(),
+          _uploading: true
+        };
+        files.push(placeholder);
+        scheduleRender();
+        try{
+          const id = 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+          const meta = {
+            id,
+            name: file.name,
+            size: file.size,
+            type: file.type || 'application/octet-stream',
+            category: targetCategory,
+            addedAt: Date.now()
+          };
+          let saved = meta;
+          if(useDrive()){
+            const d = await driveUpload(file, targetCategory, id);
+            saved = {id:d.id, name:file.name, size:file.size, type:meta.type, category:targetCategory, addedAt:meta.addedAt, drive:true};
+            memPut(fileKey(saved), {blob:file, mimeType:resolveMime(saved, file, '')});
+          }else{
+            await localDB.addFile(meta, file);
+          }
+          // Drive id may already be in the list (a refresh finished while uploading) — never add it twice.
+          files = files.filter(x=>x.id !== saved.id);
+          const idx = files.findIndex(x=>x.id===placeholder.id);
+          if(idx>-1) files.splice(idx,1,saved); else files.push(saved);
+          // Save the folder of each file as soon as it is uploaded, so closing the tab can't lose it.
+          if(saved.drive) driveSaveIndex().catch(()=>{});
+        }catch(e){
+          console.error('Upload failed:', file.name, e);
+          failed++;
+          lastErr = (e && e.message) || String(e);
+          files = files.filter(x=>x.id!==placeholder.id);
+          toast(`${file.name} could not be saved — ${lastErr}`);
+        }finally{
+          scheduleRender();
+          done++;
+          if(done < total) toast(`Uploading ${done} of ${total}...`);
+        }
+      }
+    }
+    await Promise.all(Array.from({length:Math.min(CONCURRENCY, valid.length)}, worker));
+    if(useDrive() && failed < total){
+      try{ await driveSaveIndex(); }catch(e){ failed++; lastErr = 'folder info not saved: ' + e.message; }
+    }
+    opsBusy--;
+    lockKeys.forEach(k=> inflightUploads.delete(k));
+    dedupeFiles();
+    renderCategories();
+    renderList();
+    toast(failed ? `Upload finished — ${failed} file(s) could not be saved${lastErr ? ' ('+lastErr+')' : ''}` : 'Upload complete');
+  }
+  function readAsDataURL(file){
+    return new Promise((resolve,reject)=>{
+      const r = new FileReader();
+      r.onload = ()=>resolve(r.result);
+      r.onerror = ()=>reject(r.error || new Error('file-read-failed'));
+      r.onabort = ()=>reject(new Error('file-read-aborted'));
+      r.readAsDataURL(file);
+    });
+  }
+
+  function viewerShell(name, bodyHtml){
+    return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${escapeHtml(name)}</title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <style>
+        *{box-sizing:border-box;}
+        body{margin:0;min-height:100vh;background:#12181f;display:flex;align-items:center;justify-content:center;
+          font-family:'Source Sans 3',Arial,sans-serif;color:#aab4c2;}
+        img{max-width:100%;max-height:100vh;display:block;margin:0 auto;object-fit:contain;}
+        embed{width:100vw;height:100vh;border:none;display:block;}
+        iframe{width:100vw;height:100vh;border:0;background:#fff;display:block;}
+        pre{width:min(1100px,100%);max-height:100vh;overflow:auto;margin:0;padding:32px;text-align:left;white-space:pre-wrap;word-break:break-word;background:#fff;color:#1e2b3c;font:16px/1.6 'JetBrains Mono',monospace;}
+        .msg{padding:40px;text-align:center;font-size:18px;line-height:1.6;}
+        .msg a{color:#5b9dff;font-weight:600;text-decoration:none;}
+        .msg a:hover{text-decoration:underline;}
+        .retry-btn{background:#5b9dff;color:#12181f;border:none;padding:10px 22px;border-radius:6px;
+          font-family:'Source Sans 3',Arial,sans-serif;font-weight:700;font-size:15px;cursor:pointer;}
+        .retry-btn:hover{background:#8bb8ff;}
+        .loading{display:flex;flex-direction:column;align-items:center;gap:20px;padding:40px;text-align:center;animation:fadein .35s ease-out;}
+        .loader-orb{position:relative;width:88px;height:88px;}
+        .loader-ring{width:100%;height:100%;}
+        .ring-track{fill:none;stroke:rgba(91,157,255,0.14);stroke-width:4;}
+        .ring-progress{fill:none;stroke:#5b9dff;stroke-width:4;stroke-linecap:round;
+          stroke-dasharray:264;transform-origin:50% 50%;
+          animation:ring-spin 1.6s linear infinite, ring-dash 1.6s cubic-bezier(.65,0,.35,1) infinite;}
+        .ring-progress.ring-2{stroke:#8bb8ff;stroke-width:2;opacity:.55;
+          animation:ring-spin-rev 2.4s linear infinite, ring-dash 2.4s cubic-bezier(.65,0,.35,1) infinite;}
+        .loader-core{position:absolute;top:50%;left:50%;width:11px;height:11px;border-radius:50%;
+          background:#5b9dff;transform:translate(-50%,-50%);
+          box-shadow:0 0 0 0 rgba(91,157,255,.45);
+          animation:core-pulse 1.6s ease-in-out infinite;}
+        @keyframes ring-spin{to{transform:rotate(360deg);}}
+        @keyframes ring-spin-rev{to{transform:rotate(-360deg);}}
+        @keyframes ring-dash{
+          0%{stroke-dashoffset:250;}
+          50%{stroke-dashoffset:60;}
+          100%{stroke-dashoffset:250;}
+        }
+        @keyframes core-pulse{
+          0%,100%{transform:translate(-50%,-50%) scale(1);box-shadow:0 0 0 0 rgba(91,157,255,.45);}
+          50%{transform:translate(-50%,-50%) scale(1.3);box-shadow:0 0 0 8px rgba(91,157,255,0);}
+        }
+        .loading-text{font-size:16px;letter-spacing:.2px;color:#e7ecf3;font-weight:600;}
+        .loading-text strong{color:#5b9dff;font-weight:700;}
+        .loading-sub{font-size:12.5px;letter-spacing:.3px;color:#7d8aa0;}
+        .loading-dots span{display:inline-block;animation:blink 1.3s infinite both;}
+        .loading-dots span:nth-child(2){animation-delay:.15s;}
+        .loading-dots span:nth-child(3){animation-delay:.3s;}
+        @keyframes blink{0%,80%,100%{opacity:.15;}40%{opacity:1;}}
+        .loading-bar{width:170px;height:3px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:2px;}
+        .loading-bar-fill{width:36%;height:100%;border-radius:2px;
+          background:linear-gradient(90deg,transparent,#5b9dff,transparent);
+          animation:bar-sweep 1.3s ease-in-out infinite;}
+        @keyframes bar-sweep{0%{transform:translateX(-140%);}100%{transform:translateX(340%);}}
+        @keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+      </style></head><body>${bodyHtml}</body></html>`;
+  }
+
+  function isExcelFile(f, mimeType){
+    const name = String(f.name || '').toLowerCase();
+    const mt = String(mimeType || '');
+    return /\.(xlsx?|xlsm|xlsb|csv)$/.test(name)
+      || mt.indexOf('spreadsheet') > -1
+      || mt === 'application/vnd.ms-excel'
+      || mt === 'application/vnd.google-apps.spreadsheet';
+  }
+
+  function isWordFile(f, mimeType){
+    const name = String(f.name || '').toLowerCase();
+    const mt = String(mimeType || '');
+    return /\.(docx?|dotx?|rtf|odt)$/.test(name)
+      || mt.indexOf('wordprocessingml') > -1
+      || mt === 'application/msword'
+      || mt === 'application/vnd.google-apps.document'
+      || mt === 'application/rtf'
+      || mt === 'application/vnd.oasis.opendocument.text';
+  }
+
+
+  function isHtmlFile(f, mimeType){
+    const name = String(f.name || '').toLowerCase();
+    return mimeType === 'text/html' || mimeType === 'application/xhtml+xml' || /\.(html?|xhtml)$/.test(name);
+  }
+
+  function isTextFile(f, mimeType){
+    const name = String(f.name || '').toLowerCase();
+    const mt = String(mimeType || '');
+    return mt.indexOf('text/') === 0 || /\.(txt|csv|json|xml|css|js|md|log|svg)$/.test(name);
+  }
+
+  function base64ToBytes(base64){
+    const bin = atob(base64), n = bin.length, out = new Uint8Array(n);
+    for(let i = 0; i < n; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  // Native decoder first (much faster + doesn't freeze the page for big files); loop is the fallback.
+  async function base64ToBlobFast(base64, mimeType){
+    try{
+      const r = await fetch('data:application/octet-stream;base64,' + base64);
+      const b = await r.blob();
+      return new Blob([b], {type: mimeType || 'application/octet-stream'});
+    }catch(e){
+      return new Blob([base64ToBytes(base64)], {type: mimeType || 'application/octet-stream'});
+    }
+  }
+  function decodeBase64(base64){
+    return new TextDecoder('utf-8').decode(base64ToBytes(base64));
+  }
+  // Turning a big base64 string into a data: URI (the old approach) means the
+  // browser has to carry that entire multi-MB string around as an HTML
+  // attribute and re-decode it — slow, and the reason large PDFs/images used
+  // to sit on "Loading…" for a long time. A blob: URL decodes the bytes once,
+  // right here, and hands the browser a short reference to them instead, so
+  // the PDF/image viewer opens almost immediately once the bytes arrive.
+  function base64ToBlob(base64, mimeType){
+    return new Blob([base64ToBytes(base64)], {type: mimeType || 'application/octet-stream'});
+  }
+  function base64ToBlobUrl(base64, mimeType){
+    return URL.createObjectURL(base64ToBlob(base64, mimeType));
+  }
+  // Blob -> base64 (needed when we serve a file back out of the persistent
+  // cache below, since the rest of the app expects dataBase64).
+  function blobToBase64(blob){
+    return new Promise((resolve, reject)=>{
+      const r = new FileReader();
+      r.onload = ()=> resolve(String(r.result).split(',')[1] || '');
+      r.onerror = ()=> reject(r.error);
+      r.readAsDataURL(blob);
+    });
+  }
+
+  async function openViewer(f, reuseWin){
+    // Excel/spreadsheet and Word/document files can't be previewed well in-browser — download them straight away.
+    if(isExcelFile(f, f.type) || isWordFile(f, f.type)){ downloadFile(f); return; }
+    // Open the window synchronously (on the click) so browsers don't block it as a pop-up.
+    const win = (reuseWin && !reuseWin.closed) ? reuseWin : window.open('', '_blank');
+    if(!win){ toast('Pop-up blocked — please allow pop-ups for this site, then try again'); return; }
+    {
+      win.document.open();
+      win.document.write(viewerShell(f.name, `<div class="loading">
+        <div class="loader-orb">
+          <svg class="loader-ring" viewBox="0 0 100 100">
+            <circle class="ring-track" cx="50" cy="50" r="42"></circle>
+            <circle class="ring-progress" cx="50" cy="50" r="42"></circle>
+            <circle class="ring-progress ring-2" cx="50" cy="50" r="34"></circle>
+          </svg>
+          <div class="loader-core"></div>
+        </div>
+        <div class="loading-text">Opening <strong>${escapeHtml(f.name)}</strong></div>
+        <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+      </div>`));
+      win.document.close();
+    }
+    let blobUrl = null;
+    try{
+      let res;
+      try{
+        res = await fetchContent(f);
+      }catch(firstErr){
+        // Transient network blips / temporary errors are common enough
+        // that a single failure shouldn't immediately give up — try once more
+        // before surfacing an error to the user.
+        await new Promise(r=>setTimeout(r, 300));
+        res = await fetchContent(f);
+      }
+      const mimeType = res.mimeType || f.type || 'application/octet-stream';
+      let body;
+      if(isHtmlFile(f, mimeType)){
+        // Render HTML files in the new tab instead of showing a download-only message.
+        blobUrl = URL.createObjectURL(retypeBlob(res.blob, mimeType));
+        body = `<iframe sandbox="allow-downloads allow-forms allow-modals allow-popups allow-scripts" src="${blobUrl}" title="${escapeHtml(f.name)}"></iframe>`;
+      } else if(mimeType.startsWith('image/')){
+        blobUrl = URL.createObjectURL(retypeBlob(res.blob, mimeType));
+        body = `<img src="${blobUrl}" alt="${escapeHtml(f.name)}">`;
+      } else if(mimeType === 'application/pdf'){
+        // Open the PDF directly: the browser's own viewer works on phones too (<embed> shows a blank page there).
+        const pdfUrl = URL.createObjectURL(retypeBlob(res.blob, mimeType));
+        if(win && !win.closed){ win.location.replace(pdfUrl); setTimeout(()=>URL.revokeObjectURL(pdfUrl), 10*60*1000); }
+        else{ URL.revokeObjectURL(pdfUrl); toast('Pop-up blocked — please allow pop-ups for this site, then try again'); }
+        return;
+      } else if(isTextFile(f, mimeType)){
+        body = `<pre>${escapeHtml(await res.blob.text())}</pre>`;
+      } else {
+        blobUrl = URL.createObjectURL(retypeBlob(res.blob, mimeType));
+        body = `<div class="msg">Preview is not available for this file type.<br><a href="${blobUrl}" download="${escapeHtml(f.name)}">Download ${escapeHtml(f.name)}</a></div>`;
+      }
+      if(win && !win.closed){
+        win.document.open();
+        win.document.write(viewerShell(f.name, body));
+        win.document.close();
+        // The blob only needs to stay alive while this preview tab is open.
+        if(blobUrl){
+          const urlToRevoke = blobUrl;
+          win.addEventListener('pagehide', ()=> URL.revokeObjectURL(urlToRevoke));
+        }
+      } else {
+        if(blobUrl) URL.revokeObjectURL(blobUrl);
+        toast('Pop-up blocked — please allow pop-ups for this site, then try again');
+      }
+    }catch(e){
+      if(blobUrl) URL.revokeObjectURL(blobUrl);
+      if(win && !win.closed){
+        win.document.open();
+        win.document.write(viewerShell(f.name, `<div class="msg">Could not load this file.<br><br>
+          <button class="retry-btn" onclick="window.opener && window.opener.retryOpenFile('${escapeHtml(f.id)}', window)">Retry</button>
+        </div>`));
+        win.document.close();
+      }
+      toast('Could not load file');
+    }
+  }
+
+  // ---- File cache: once a file has been fetched it opens instantly next time ----
+  const MEM_CAP = 60*1024*1024, PERSIST_MAX_FILE = 40*1024*1024, PERSIST_CAP = 250*1024*1024;
+  const CACHE_NAME = 'ntpc-files-v1';
+  const memCache = new Map(); let memBytes = 0;      // LRU: key -> {blob, mimeType}
+  const contentCache = new Map();                    // in-flight requests
+  const fileKey = f => f.id + '|' + (f.size || 0);
+  const pathKey = f => '/__ntpc_file/' + encodeURIComponent(f.id) + '_' + (f.size || 0);
+  function memPut(k, res){
+    const sz = res.blob.size;
+    if(memCache.has(k) || sz > MEM_CAP/2) return;
+    memCache.set(k, res); memBytes += sz;
+    for(const [kk, v] of memCache){ if(memBytes <= MEM_CAP) break; memCache.delete(kk); memBytes -= v.blob.size; }
+  }
+  function memDrop(f){ const k = fileKey(f), v = memCache.get(k); if(v){ memCache.delete(k); memBytes -= v.blob.size; } }
+  async function persistGet(f){
+    try{
+      if(!window.caches) return null;
+      const c = await caches.open(CACHE_NAME), r = await c.match(pathKey(f));
+      if(!r) return null;
+      return {blob: await r.blob(), mimeType: r.headers.get('X-Mime') || ''};
+    }catch(e){ return null; }
+  }
+  async function persistPut(f, blob, mimeType){
+    try{
+      if(!window.caches || blob.size > PERSIST_MAX_FILE) return;
+      const c = await caches.open(CACHE_NAME);
+      await c.put(pathKey(f), new Response(blob, {headers:{'Content-Type':'application/octet-stream','X-Mime':mimeType || '','X-Size':String(blob.size),'X-Time':String(Date.now())}}));
+      const items = []; let total = 0;
+      for(const k of await c.keys()){
+        const r = await c.match(k); if(!r) continue;
+        const sz = Number(r.headers.get('X-Size')) || 0; total += sz;
+        items.push({k, sz, t:Number(r.headers.get('X-Time')) || 0});
+      }
+      if(total > PERSIST_CAP){
+        items.sort((a,b)=>a.t-b.t);
+        for(const it of items){ if(total <= PERSIST_CAP) break; await c.delete(it.k); total -= it.sz; }
+      }
+    }catch(e){}
+  }
+  async function persistDrop(f){ try{ if(window.caches){ const c = await caches.open(CACHE_NAME); await c.delete(pathKey(f)); } }catch(e){} }
+  // Remove cached copies of files that no longer exist in Drive.
+  async function persistPurge(){
+    try{
+      if(!window.caches) return;
+      const keep = new Set(files.filter(f=>f.drive).map(pathKey));
+      const c = await caches.open(CACHE_NAME);
+      for(const k of await c.keys()){ if(!keep.has(new URL(k.url).pathname)) await c.delete(k); }
+    }catch(e){}
+  }
+  // Start downloading a file in the background when the pointer is on it, so the click opens it at once.
+  const prefetched = new Set();
+  function prefetch(f){
+    if(!f || f._uploading || !f.drive || prefetched.has(f.id) || f.size > 15*1024*1024) return;
+    if(contentCache.size >= 2) return;
+    try{ if(navigator.connection && navigator.connection.saveData) return; }catch(e){}
+    prefetched.add(f.id);
+    fetchContent(f).catch(()=>prefetched.delete(f.id));
+  }
+  function guessMime(name){
+    const m = String(name || '').toLowerCase().match(/\.([a-z0-9]+)$/);
+    const map = {pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',txt:'text/plain',md:'text/plain',html:'text/html',htm:'text/html'};
+    return (m && map[m[1]]) || '';
+  }
+  function retypeBlob(blob, mime){ return blob.type === mime ? blob : new Blob([blob], {type: mime}); }
+  function resolveMime(f, blob, saved){
+    let mimeType = f.type || saved || blob.type || '';
+    if(!mimeType || mimeType === 'application/octet-stream') mimeType = guessMime(f.name) || mimeType || 'application/octet-stream';
+    return mimeType;
+  }
+  async function fetchContent(f){
+    const k = fileKey(f);
+    const hit = memCache.get(k);
+    if(hit){ memCache.delete(k); memCache.set(k, hit); return hit; }      // refresh LRU order
+    if(contentCache.has(k)) return contentCache.get(k);
+    const p = (async ()=>{
+      if(f.drive){
+        const saved = await persistGet(f);
+        if(saved){ const res = {blob:saved.blob, mimeType:resolveMime(f, saved.blob, saved.mimeType)}; memPut(k, res); return res; }
+      }
+      const blob = f.drive ? await driveGetBlob(f) : await localDB.getBlob(f.id);
+      if(!blob) throw new Error('file-data-missing');
+      const res = {blob, mimeType:resolveMime(f, blob, '')};
+      if(f.drive){ memPut(k, res); persistPut(f, blob, res.mimeType); }
+      return res;
+    })();
+    contentCache.set(k, p);
+    p.then(()=>contentCache.delete(k), ()=>contentCache.delete(k));
+    return p;
+  }
+
+  async function downloadFile(f, btn){
+    if(btn) btn.disabled = true;
+    toast('Downloading ' + f.name + '…');
+    let blobUrl = null;
+    try{
+      let res;
+      try{
+        res = await fetchContent(f);
+      }catch(firstErr){
+        await new Promise(r=>setTimeout(r, 300));
+        res = await fetchContent(f);
+      }
+      blobUrl = URL.createObjectURL(retypeBlob(res.blob, res.mimeType || 'application/octet-stream'));
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = f.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast('Download started');
+      // Give the browser a moment to actually hand the bytes off to the
+      // download before freeing them.
+      setTimeout(()=>{ if(blobUrl) URL.revokeObjectURL(blobUrl); }, 30000);
+    }catch(e){
+      if(blobUrl) URL.revokeObjectURL(blobUrl);
+      toast('Download failed');
+    }finally{
+      if(btn) btn.disabled = false;
+    }
+  }
+
+
+  // Small picker dialog (typing folder names into a prompt was error-prone, esp. on phones).
+  function pickFolder(f){
+    return new Promise(resolve=>{
+      const ov = $('#move-modal'), box = $('#move-list');
+      $('#move-file-name').textContent = f.name;
+      box.innerHTML = '';
+      const done = (v)=>{ ov.classList.remove('show'); ov._resolve = null; resolve(v); };
+      categories.forEach(c=>{
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'move-opt' + (c.id === f.category ? ' current' : '');
+        b.innerHTML = `<span class="cat-swatch" style="background:${escapeHtml(c.color)}"></span>${escapeHtml(c.name)}${c.id === f.category ? ' <small>(current)</small>' : ''}`;
+        b.onclick = ()=> done(c);
+        box.appendChild(b);
+      });
+      ov._resolve = done;
+      ov.classList.add('show');
+    });
+  }
+  async function moveFile(f){
+    if(!isAdmin){ toast('Admin login required'); return; }
+    if(driveBlocked()) return;
+    if(!categories.length){ toast('Create a folder first'); return; }
+    const target = await pickFolder(f);
+    if(!target) return;
+    const prevCategory = f.category;
+    if(prevCategory === target.id) return;
+    f.category = target.id;
+    renderCategories();
+    renderList();
+    opsBusy++;
+    try{
+      if(f.drive) await driveSaveIndex(); else await localDB.moveFile(f.id, target.id);
+    }catch(e){
+      console.error('Move failed', e);
+      f.category = prevCategory;
+      renderCategories();
+      renderList();
+      toast('Could not change folder — ' + errMsg(e));
+    }finally{ opsBusy--; }
+  }
+
+  async function deleteFile(f){
+    if(!isAdmin){ toast('Admin login required'); return; }
+    if(driveBlocked()) return;
+    if(!confirm(`Delete "${f.name}"?`)) return;
+    const idx = files.findIndex(x=>x.id===f.id);
+    const removed = idx>-1 ? files.splice(idx,1)[0] : null;
+    renderCategories();
+    renderList();
+    opsBusy++;
+    try{
+      if(f.drive){
+        await driveDelete(f);
+        for(const did of (f._dups || [])){ try{ await driveDelete({id:did, drive:true}); }catch(de){ console.warn('duplicate copy not deleted', de); } }
+        memDrop(f); persistDrop(f);
+        try{ await driveSaveIndex(); }catch(ie){ console.warn('index not updated after delete', ie); }
+      }else await localDB.deleteFile(f.id);
+      toast('File deleted');
+    }catch(e){
+      console.error('Delete failed', e);
+      if(removed){ files.splice(idx,0,removed); renderCategories(); renderList(); }
+      toast('Could not delete — ' + errMsg(e));
+    }finally{ opsBusy--; }
+  }
+
+  // ---------- Category modal ----------
+  let selectedSwatch = SWATCHES[0];
+  function openCatModal(){
+    $('#cat-name-input').value = '';
+    const row = $('#swatch-row');
+    row.innerHTML = '';
+    selectedSwatch = SWATCHES[0];
+    SWATCHES.forEach((c,i)=>{
+      const sw = document.createElement('div');
+      sw.className = 'swatch' + (i===0?' selected':'');
+      sw.style.background = c;
+      sw.onclick = ()=>{
+        row.querySelectorAll('.swatch').forEach(s=>s.classList.remove('selected'));
+        sw.classList.add('selected');
+        selectedSwatch = c;
+      };
+      row.appendChild(sw);
+    });
+    $('#cat-modal').classList.add('show');
+    $('#cat-name-input').focus();
+  }
+  $('#add-cat-btn').onclick = ()=>{ if(!isAdmin){ toast('Admin login required'); return; } if(driveBlocked()) return; openCatModal(); };
+  $('#cat-cancel').onclick = ()=> $('#cat-modal').classList.remove('show');
+  $('#move-cancel').onclick = ()=>{ const m = $('#move-modal'); if(m._resolve) m._resolve(null); else m.classList.remove('show'); };
+  $('#move-modal').addEventListener('click', (e)=>{ if(e.target.id === 'move-modal') $('#move-cancel').click(); });
+  $('#cat-modal').addEventListener('click',(e)=>{ if(e.target.id==='cat-modal') $('#cat-modal').classList.remove('show'); });
+  let savingCat = false;
+  $('#cat-save').onclick = async ()=>{
+    if(savingCat) return;   // double click / Enter + click can never create two folders
+    if(!isAdmin){ toast('Admin login required'); return; }
+    const name = normName($('#cat-name-input').value);
+    if(!name){ toast('Enter a folder name'); return; }
+    if(name.toLowerCase() === OTHER_ID){ toast('"Other" is a built-in folder — please choose a different name'); return; }
+    if(categories.some(c=>normName(c.name).toLowerCase() === name.toLowerCase())){ toast('A folder with this name already exists'); return; }
+    if(driveBlocked()) return;
+    savingCat = true; opsBusy++;
+    const id = 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    // Optimistic: show the new folder and close the modal immediately; roll back only if saving fails.
+    categories.push({id, name, color:selectedSwatch});
+    $('#cat-modal').classList.remove('show');
+    renderCategories();
+    try{
+      await saveCategories();
+      toast('Folder created');
+    }catch(e){
+      console.error('Folder save failed', e);
+      categories = categories.filter(c=>c.id !== id);
+      renderCategories();
+      toast('Could not save folder — ' + errMsg(e));
+    }finally{ savingCat = false; opsBusy--; }
+  };
+
+  // ---------- Admin login ----------
+  const ADMIN_PASSWORD = '5258';
+  const ADMIN_KEY = 'ntpc_admin_session';
+  let isAdmin = false;
+  function setAdmin(on){
+    isAdmin = !!on;
+    document.body.classList.toggle('is-admin', isAdmin);
+    updateDriveChip();
+    if(!isAdmin) adminPass = '';
+    try{ if(isAdmin) sessionStorage.setItem(ADMIN_KEY,'1'); else { sessionStorage.removeItem(ADMIN_KEY); sessionStorage.removeItem('ntpc_admin_pass'); } }catch(e){}
+  }
+  function openAdminModal(){
+    $('#admin-pass').value = '';
+    $('#admin-msg').hidden = true;
+    $('#admin-modal').classList.add('show');
+    setTimeout(()=>$('#admin-pass').focus(), 50);
+  }
+  function closeAdminModal(){ $('#admin-modal').classList.remove('show'); }
+  function tryAdminLogin(){
+    if($('#admin-pass').value === ADMIN_PASSWORD){
+      adminPass = $('#admin-pass').value; try{ sessionStorage.setItem('ntpc_admin_pass', adminPass); }catch(e){}
+      setAdmin(true); closeAdminModal(); toast('Admin login successful');
+      if(canWrite()) getToken().then(()=>toast('Admin login successful · Google Drive connected')).catch(e=>toast('Drive sign-in failed — ' + e.message));
+      renderList(); renderCategories();
+    }else{
+      $('#admin-msg').hidden = false;
+      $('#admin-pass').value = '';
+      $('#admin-pass').focus();
+    }
+  }
+  // Hidden entry point: click the NTPC logo
+  $('#brand-btn').onclick = ()=>{
+    if(isAdmin){
+      if(confirm('Admin logout?')){ setAdmin(false); toast('Admin logged out'); renderList(); renderCategories(); }
+    }else openAdminModal();
+  };
+  $('#admin-login').onclick = tryAdminLogin;
+  $('#admin-cancel').onclick = closeAdminModal;
+  $('#admin-pass').addEventListener('keydown', (e)=>{ if(e.key === 'Enter') tryAdminLogin(); });
+  $('#admin-modal').addEventListener('click', (e)=>{ if(e.target.id === 'admin-modal') closeAdminModal(); });
+  try{ if(sessionStorage.getItem(ADMIN_KEY) === '1') setAdmin(true); }catch(e){}
+
+  // ---------- Upload / search / drag-drop ----------
+  $('#upload-btn').onclick = ()=> {
+    if(!isAdmin){ toast('Admin login required'); return; }
+    if(driveBlocked()) return;
+    if(useDrive() && !tokenValid()){ getToken().then(()=>toast('Google Drive connected — click Upload again')).catch(e=>toast('Drive sign-in failed — ' + e.message)); return; }
+    $('#file-input').click();
+  };
+  $('#file-input').onchange = (e)=> { const picked = Array.from(e.target.files || []); e.target.value = ''; handleFiles(picked); };
+  let searchTimer;
+  const searchEl = $('#search');
+  // Browsers (Chrome password manager) used to auto-fill "admin" into this box, which silently
+  // filtered the list and made every file look like it had vanished. The box starts read-only
+  // (autofill skips read-only fields) and unlocks as soon as the user really touches it.
+  searchEl.value = '';
+  searchTerm = '';
+  ['focus','pointerdown','touchstart','keydown'].forEach(ev=> searchEl.addEventListener(ev, ()=>{ searchEl.readOnly = false; }));
+  searchEl.addEventListener('input', ()=>{
+    if(searchEl.readOnly){ searchEl.value = ''; return; }   // programmatic fill, not the user
+    searchTerm = searchEl.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(renderList, 120);
+  });
+  // Back/forward cache or restored form values must never bring an old filter back.
+  window.addEventListener('pageshow', (e)=>{
+    if(e.persisted){ searchEl.value = ''; searchEl.readOnly = true; searchTerm = ''; renderList(); }
+  });
+  // Fallback for browsers without -webkit-text-security: a real password field.
+  try{ if(!(window.CSS && CSS.supports && (CSS.supports('-webkit-text-security','disc') || CSS.supports('text-security','disc')))){ $('#admin-pass').type = 'password'; $('#admin-pass').autocomplete = 'new-password'; } }catch(e){}
+
+  const dz = $('#dropzone');
+  ['dragenter','dragover'].forEach(evt=>{
+    dz.addEventListener(evt, (e)=>{ e.preventDefault(); if(isAdmin) dz.classList.add('dropzone-active'); });
+  });
+  ['dragleave','drop'].forEach(evt=>{
+    dz.addEventListener(evt, (e)=>{ e.preventDefault(); if(e.type === 'dragleave' && dz.contains(e.relatedTarget)) return; dz.classList.remove('dropzone-active'); });
+  });
+  dz.addEventListener('drop', (e)=>{
+    if(!e.dataTransfer.files || !e.dataTransfer.files.length) return;
+    if(!isAdmin){ toast('Admin login required to upload'); return; }
+    handleFiles(e.dataTransfer.files);
+  });
+
+  // Dropping a file outside the main area would make the browser open it and leave the page.
+  ['dragover','drop'].forEach(evt=> window.addEventListener(evt, (e)=>{ if(!dz.contains(e.target)) e.preventDefault(); }));
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape'){
+      const mm = $('#move-modal'); if(mm._resolve) mm._resolve(null);
+      document.querySelectorAll('.overlay.show').forEach(o=>o.classList.remove('show'));
+      document.querySelectorAll('.row-menu.open').forEach(m=>m.classList.remove('open'));
+    }
+  });
+  $('#cat-name-input').addEventListener('keydown', (e)=>{ if(e.key === 'Enter') $('#cat-save').click(); });
+  $('#brand-btn').addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('#brand-btn').click(); } });
+
+  // ---------- Live digital clock ----------
+  (function startClock(){
+    const hmEl = document.getElementById('clock-hm');
+    const secEl = document.getElementById('clock-sec');
+    const metaEl = document.getElementById('clock-meta');
+    function pad(n){ return String(n).padStart(2,'0'); }
+    function update(){
+      const now = new Date();
+      let h = now.getHours();
+      const meta = h >= 12 ? 'PM' : 'AM';
+      h = h % 12; if(h === 0) h = 12;
+      if(hmEl) hmEl.textContent = pad(h) + ':' + pad(now.getMinutes());
+      if(secEl) secEl.textContent = pad(now.getSeconds());
+      if(metaEl) metaEl.textContent = meta;
+    }
+    update();
+    setInterval(update, 1000);
+  })();
+
+  window.retryOpenFile = function(fileId, w){
+    const f = files.find(x=>x.id===fileId);
+    if(f) openViewer(f, w);
+  };
+
+  // Refresh automatically: when the connection comes back, and (visitors only) when they return to the tab.
+  window.addEventListener('online', ()=>{ if(canRead() && !driveOnline && !driveLoading) loadAll(); });
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.visibilityState === 'visible' && !isAdmin && canRead() && !driveLoading && Date.now() - lastLoadAt > 120000) loadAll();
+  });
+
+  loadAll();
+
+
+  // ---------- Live feed: NTPC Unchahar updates + safety tips ----------
+  (function liveFeed(){
+    const items = [
+      ['NTPC Unchahar','n','Feroze Gandhi Unchahar Thermal Power Station, Raebareli, Uttar Pradesh — powering India, every day.'],
+      ['NTPC Unchahar','n','1,550 MW installed capacity, supporting the Northern Region power grid.'],
+      ['NTPC Unchahar','n','Serving the nation since 1988 — the first unit was commissioned in November 1988.'],
+      ['NTPC Unchahar','n','Six units, one mission: five units of 210 MW and one 500 MW unit generating together.'],
+      ['NTPC Unchahar','n','Behind every light that stays on is a team that never stops. Thank you, Team Unchahar!'],
+      ['Safety First','s','Always wear your helmet, safety shoes and other PPE inside the plant area.'],
+      ['Safety First','s','Stop. Think. Act. Never skip Permit-to-Work or lock-out / tag-out steps.'],
+      ['Safety First','s','Report every near-miss — it can prevent the next accident.'],
+      ['Safety First','s','Working at height? Use a full-body harness, anchored properly, every time.'],
+      ['Safety First','s','Stay clear of hot surfaces, steam lines and marked danger zones.'],
+      ['Safety First','s','Use handrails on stairs, keep walkways clear and never run in the plant.'],
+      ['Safety First','s','Know your nearest emergency exit and assembly point today.'],
+      ['Safety First','s','Protect your ears and eyes: use ear plugs and goggles near noisy or dusty work.'],
+      ['Safety First','s','Do not use your mobile phone while walking or driving in the plant. Eyes on the road.'],
+      ['Safety First','s','Safe at work, safe at home — your family is waiting for you.'],
+      ['Clean Energy','g','NTPC is driving India\'s transition to renewable energy and green hydrogen.'],
+      ['Clean Energy','g','Committed to Net-Zero carbon emissions by 2070 — building a cleaner tomorrow.']
+    ];
+    const msg = document.getElementById('feed-msg'), badge = document.getElementById('feed-badge'), wrap = document.getElementById('feed-wrap');
+    if(!msg) return;
+    let i = Math.floor(Math.random() * items.length), timer = null, paused = false;
+    function show(){
+      const [label, kind, text] = items[i];
+      badge.textContent = (kind === 's' ? '🦺 ' : kind === 'g' ? '🌱 ' : '⚡ ') + label;
+      badge.className = 'feed-badge' + (kind === 's' ? ' safety' : kind === 'g' ? ' green' : '');
+      msg.textContent = text;
+      msg.style.animation = 'none'; void msg.offsetWidth; msg.style.animation = '';
+    }
+    function go(d){ i = (i + d + items.length) % items.length; show(); schedule(); }
+    function schedule(){ clearTimeout(timer); if(!paused) timer = setTimeout(()=>go(1), 6000); }
+    document.getElementById('feed-next').onclick = ()=>go(1);
+    document.getElementById('feed-prev').onclick = ()=>go(-1);
+    wrap.addEventListener('pointerenter', (e)=>{ if(e.pointerType !== 'mouse') return; paused = true; clearTimeout(timer); });
+    wrap.addEventListener('pointerleave', (e)=>{ if(e.pointerType !== 'mouse') return; paused = false; schedule(); });
+    show(); schedule();
+  })();
+  // ---------- Modern UI helpers (theme, hero stats, back-to-top) ----------
+  (function modernUI(){
+    const root = document.documentElement, tg = document.getElementById('theme-toggle');
+    function applyTheme(t){ root.setAttribute('data-theme', t); if(tg) tg.textContent = t === 'dark' ? '☀️' : '🌙'; }
+    let saved = null; try{ saved = localStorage.getItem('ntpc_theme'); }catch(e){}
+    applyTheme(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    if(tg) tg.onclick = ()=>{ const t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; applyTheme(t); try{ localStorage.setItem('ntpc_theme', t); }catch(e){} };
+    const list = document.getElementById('list'), ttl = document.getElementById('hero-title');
+    function sync(){
+      const act = document.querySelector('.cat-item.active .cat-name');
+      if(ttl) ttl.textContent = act ? act.textContent.trim() : 'All Documents';
+    }
+    new MutationObserver(sync).observe(list, {childList:true});
+    new MutationObserver(sync).observe(document.getElementById('cat-list'), {childList:true, subtree:true, attributes:true, attributeFilter:['class']});
+    sync();
+    const catUl = document.getElementById('cat-list'), searchBox = document.getElementById('search');
+    let animT = setTimeout(()=> list.classList.add('noanim'), 1500);
+    catUl.addEventListener('click', ()=>{ clearTimeout(animT); list.classList.remove('noanim'); animT = setTimeout(()=> list.classList.add('noanim'), 700); }, true);
+    if(searchBox) searchBox.addEventListener('input', ()=> list.classList.add('noanim'));
+    const up = document.createElement('button'); up.className = 'to-top'; up.innerHTML = '↑'; up.setAttribute('aria-label','Back to top');
+    up.onclick = ()=> window.scrollTo({top:0, behavior:'smooth'}); document.body.appendChild(up);
+    window.addEventListener('scroll', ()=> up.classList.toggle('on', window.scrollY > 300), {passive:true});
+  })();
+})();
+</script>
+</body>
+</html>
